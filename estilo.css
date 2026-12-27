@@ -140,3 +140,10 @@ dialog input::placeholder{color:var(--tenue);opacity:1}
 }
 @media(max-width:480px){.sistema pre{display:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.js .ventana{transition:none}}
+@media(min-width:900px) and (max-height:780px){
+  .js .nombre{gap:.7rem;padding-bottom:1rem}
+  .js .nombre p{font-size:1.1rem;max-width:none}
+  .js .nombre .boton{padding:.8rem 1.1rem}
+  .js .sistema{padding-block:0 .5rem}
+  .js .sistema pre{font-size:.6rem}
+}
