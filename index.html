@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leo Fernández, desarrollador full-stack</title>
+<meta name="claude:search" content="Web personal de Leo Fernández, desarrollador full-stack de Algeciras, con forma de escritorio Linux de mosaico. Las ventanas se abren, se mueven y se redimensionan, muestran código real de sus proyectos y simulaciones interactivas. Portfolio, presentación, estilo Hyprland.">
+<meta name="description" content="Desarrollador full-stack en Algeciras. Proyectos de software y electrónica, con su código y simulaciones para probarlos.">
+<meta property="og:title" content="Leo Fernández, desarrollador full-stack">
+<meta property="og:description" content="Proyectos de software y electrónica, con su código y simulaciones para probarlos.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://leo.leocodes.dev/">
+<meta property="og:image" content="https://leo.leocodes.dev/img/portada.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0c1a3a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%230c1a3a' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23ffcf1a' d='M2 2h7v12H2z'/%3E%3Cpath fill='%238ec5f4' d='M10 2h4v5h-4z'/%3E%3Cpath fill='%23fff' d='M10 8h4v6h-4z'/%3E%3C/svg%3E">
+<link rel="preload" href="fuentes/martian.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+<script>document.documentElement.classList.add("js");try{const t=localStorage.tema||(matchMedia("(prefers-color-scheme:dark)").matches?"noche":"");if(t)document.documentElement.dataset.tema=t}catch{}</script>
+</head>
+<body>
+<canvas id="fondo" aria-hidden="true"></canvas>
+
+<header class="barra">
+  <nav aria-label="Escritorios">
+    <a href="#inicio"><b>1</b> Inicio</a>
+    <a href="#proyectos"><b>2</b> Proyectos</a>
+    <a href="#sobre-mi"><b>3</b> Sobre mí</a>
+  </nav>
+  <div class="bandeja">
+    <button type="button" id="b-buscar">Buscar <kbd>/</kbd></button>
+    <button type="button" id="b-tema">Cambiar tema</button>
+    <time id="reloj" title="Hora en Algeciras"></time>
+  </div>
+</header>
+
+<main>
+  <section id="inicio" class="escritorio" aria-label="Inicio">
+    <article class="ventana amarilla" data-id="nombre" data-titulo="leo">
+      <div class="nombre">
+        <h1>Leo<br>Fernández</h1>
+        <p>Desarrollador full-stack. Escribo código para la terminal, la web y máquinas que se mueven.</p>
+        <a class="boton" href="#proyectos">Ver proyectos</a>
+      </div>
+    </article>
+    <article class="ventana azul" data-id="cohete" data-titulo="cohete"><figure class="demo" data-demo="cohete"></figure></article>
+    <article class="ventana" data-id="pid" data-titulo="control.js">
+      <pre class="codigo" id="pid" tabindex="0" aria-label="Código que controla el cohete"></pre>
+    </article>
+    <article class="ventana oscura" data-id="sistema" data-titulo="fastfetch">
+      <div class="sistema">
+<pre aria-hidden="true">    /\
+   /  \
+  |    |
+  | LF |
+  |    |
+  |    |
+ /|    |\
+/_|____|_\
+   \##/
+    \/</pre>
+        <dl>
+          <dt>Sistema</dt><dd>Linux con Hyprland</dd>
+          <dt>Lenguajes</dt><dd>Rust, Python, TypeScript, C y C++</dd>
+          <dt>Web</dt><dd>React, Next.js, Astro, FastAPI</dd>
+          <dt>Placas</dt><dd>ESP32, Raspberry Pi, Arduino</dd>
+          <dt>Lugar</dt><dd>Algeciras<span id="viento"></span></dd>
+        </dl>
+      </div>
+    </article>
+  </section>
+
+  <section id="proyectos" class="escritorio" aria-label="Proyectos">
+    <article class="ventana oscura" data-id="lista" data-titulo="proyectos">
+      <h2 class="oculto">Proyectos</h2>
+      <ul id="lista"></ul>
+      <noscript><p>Los proyectos están en <a href="https://github.com/leofdezzz">GitHub</a>.</p></noscript>
+    </article>
+    <article class="ventana" data-id="leeme" data-titulo="LEEME" aria-live="polite"></article>
+    <article class="ventana" data-id="codigo" data-titulo="codigo"></article>
+    <article class="ventana azul" data-id="visual" data-titulo="demo"></article>
+  </section>
+
+  <section id="sobre-mi" class="escritorio" aria-label="Sobre mí">
+    <article class="ventana" data-id="sobre" data-titulo="sobre-mi.md">
+      <div class="prosa presentacion">
+        <h2>Del sensor a la pantalla</h2>
+        <p>Soy Leo, desarrollador full-stack en Algeciras. Me interesa el punto donde el código toca el mundo físico: un sensor que mide, un programa que decide y un motor que corrige.</p>
+        <p>También hago herramientas de terminal y programas que funcionan en tu propio equipo, sin depender de la nube. Casi todo lo que hago es código abierto.</p>
+      </div>
+    </article>
+    <article class="ventana amarilla" data-id="contacto" data-titulo="contacto">
+      <div class="prosa"><h2>¿Construimos algo?</h2><p class="enlaces" id="enlaces"></p></div>
+    </article>
+    <article class="ventana oscura" data-id="atajos" data-titulo="atajos.conf">
+      <dl class="atajos">
+        <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Cambiar de escritorio</dd>
+        <dt><kbd>/</kbd></dt><dd>Buscar proyectos y acciones</dd>
+        <dt><kbd>t</kbd></dt><dd>Cambiar el tema</dd>
+        <dt>Título</dt><dd>Arrástralo sobre otra ventana para intercambiarlas</dd>
+        <dt>Borde</dt><dd>Arrastra el hueco entre dos ventanas para repartir el espacio</dd>
+      </dl>
+    </article>
+  </section>
+</main>
+
+<dialog id="lanzador" aria-label="Buscar">
+  <input id="consulta" type="text" role="combobox" aria-expanded="true" aria-controls="resultados" aria-label="Busca un proyecto o una acción" placeholder="Busca un proyecto o una acción" autocomplete="off" spellcheck="false">
+  <ul id="resultados" role="listbox" aria-label="Resultados"></ul>
+</dialog>
+
+<script src="proyectos.js"></script>
+<script src="demos.js"></script>
+<script src="codigo.js"></script>
+<script src="escritorio.js"></script>
+<script src="web.js"></script>
+</body>
+</html>
