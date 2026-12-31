@@ -109,8 +109,18 @@ ins{font-stretch:100%;font-weight:700;color:var(--azul);text-decoration:none}
 .pistas button[aria-pressed=false] .onda{opacity:.3}
 .pistas:not(.sonando) .onda{opacity:1!important}
 .aviso:not(:empty){margin-top:1rem;font-weight:600}
-.equipo{margin-top:clamp(1.5rem,3vw,2.5rem);overflow:hidden}
-.equipo img{width:100%}
+.equipo{display:grid;grid-template-columns:clamp(11rem,20vw,19rem) minmax(0,1fr) minmax(0,1.3fr);gap:1.5rem clamp(1.5rem,3vw,3rem);align-items:center;margin-top:clamp(1.5rem,3vw,2.5rem)}
+.equipo img{width:100%;transform:scale(calc(1 + var(--golpe,0)*.045)) rotate(calc(var(--golpe,0)*.6deg))}
+.equipo h3{font-size:clamp(1.4rem,2.3vw,2.2rem);font-stretch:100%;letter-spacing:-.06em;margin-bottom:.6rem}
+#espectro{width:100%;height:clamp(9rem,14vw,13rem)}
+.mandos{grid-column:1/-1;display:flex;justify-content:space-between;gap:1rem;border:3px solid;border-radius:10px;padding:1.6rem clamp(1rem,4vw,4rem) 1.2rem}
+.mando{display:grid;justify-items:center;gap:.35rem;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font:600 .95rem/1.3 var(--mono);font-stretch:80%;text-align:center}
+.mando:active{cursor:grabbing}
+.mando svg{width:clamp(3.4rem,8vw,7rem);overflow:visible}
+.mando circle,.mando path{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+.mando .aguja{stroke-width:7;stroke:var(--acento);transform:rotate(calc(var(--v)*11.25deg));transform-origin:50px 50px}
+.mando:hover .tapa{fill:#ffe45e}
+.mando output{font-weight:400;font-variant-numeric:tabular-nums}
 
 .launch{--fondo:#0b2136;--tinta:#e6edf3;--acento:#ffb02e;--clave:#8ec5f4;--papel:#071828;overflow:hidden}
 .cine{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr);gap:2rem clamp(1.5rem,4vw,4rem);align-items:center;margin:clamp(2rem,4vw,4rem) calc(var(--lado)*-1) clamp(2rem,4vw,3.5rem) 0}
@@ -147,6 +157,77 @@ video{width:100%}
 .pie dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:.4rem 1.75rem;font:400 .95rem/1.6 var(--mono);font-stretch:80%}
 .pie dt{color:var(--amarillo);font-weight:700}.pie dd{margin:0}
 
+/* Cosas que se pueden probar */
+.juego{margin-top:clamp(2.5rem,5vw,5rem)}
+.juego>p,.juego form>p{max-width:42rem;margin-top:.6rem}
+.nota{font-size:.95rem;line-height:1.5}
+.campo{display:flex;margin-top:.8rem;border:3px solid var(--tinta);background:#fff;color:var(--marino);max-width:44rem}
+.campo:focus-within{outline:3px solid var(--acento);outline-offset:3px}
+.campo input{flex:1;border:0;outline:0;background:none;color:inherit;font:500 1rem/1.4 var(--mono);font-stretch:80%;padding:.85rem 1rem}
+.campo input::placeholder{color:#5d6880;opacity:1}
+.campo button{flex:none;padding:0 1.1rem;background:var(--tinta);color:var(--fondo);font:700 .9rem/1.2 var(--mono);font-stretch:80%}
+.campo button:hover{background:color-mix(in srgb,var(--tinta) 82%,var(--fondo))}
+
+.commits{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:clamp(2px,.4vw,6px);margin-top:1.75rem}
+.commits button{position:relative;height:clamp(4.5rem,9vw,8rem);background:#1c3a55;color:#e6edf3;font:700 clamp(.7rem,1vw,.95rem)/1 var(--mono);font-stretch:80%;padding:0 0 .7rem;display:flex;align-items:flex-end;justify-content:center;transition:background .3s,opacity .3s,transform .35s var(--curva)}
+.commits button:hover{background:#2b5478}
+.commits .fuera{opacity:.38}
+.commits .bien{background:#8ec5f4;color:#0b2136}.commits .mal{background:#ffb02e;color:#0b2136}
+.commits .mira{transform:translateY(-14px)}
+.commits .culpable{transform:translateY(-14px) scaleY(1.08);background:#ff6b4a;color:#0b2136;opacity:1}
+.commits i{position:absolute;top:.6rem;left:0;right:0;text-align:center;font-style:normal}
+.juego .veredicto{min-height:4.8em;max-width:none;margin-top:1.1rem;font:500 .92rem/1.6 var(--mono);font-stretch:80%}
+.veredicto b{color:var(--acento)}
+
+.probar{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:2rem clamp(2rem,4vw,4rem);align-items:start}
+#entendido{display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 0;font:500 .88rem/1.5 var(--mono);font-stretch:80%;min-height:5.2rem;align-content:start}
+#entendido div{display:flex;gap:.6em;background:var(--papel);padding:.35rem .7rem;height:max-content;animation:asoma .3s var(--curva)}
+#entendido dt{color:var(--nota)}#entendido dd{margin:0;font-weight:700}
+@keyframes asoma{from{opacity:0;transform:translateY(6px)}}
+.portatil{background:#0d1420;color:#dfe6f0;border:10px solid #17202e;border-radius:14px 14px 4px 4px;box-shadow:0 14px 0 -4px #4b5667;padding:1.1rem 1.2rem 1.3rem;font:400 .85rem/1.5 var(--mono);font-stretch:80%;min-height:19rem}
+.portatil p{color:#ffcf1a;font:800 clamp(2.6rem,5vw,4.4rem)/1 var(--mono);letter-spacing:-.08em;margin-bottom:.9rem}
+#tareas button{display:grid;grid-template-columns:8.6em minmax(0,1fr) auto;gap:.8em;width:100%;padding:.55rem .3rem;background:none;text-align:left;overflow-wrap:anywhere}
+#tareas button:hover{background:#1d2a3d}
+#tareas button[aria-pressed=true]{color:#7f8ea3;text-decoration:line-through}
+#tareas span:last-child{color:#ffcf1a}
+#tareas .nueva{animation:llega 1s var(--curva)}
+@keyframes llega{0%{background:#ffcf1a;color:#17202e;transform:translateX(-3rem);opacity:0}35%{background:#ffcf1a;color:#17202e;transform:none;opacity:1}}
+
+.botones{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.25rem}
+.botones button{padding:.85rem 1.1rem;background:#ffd60a;color:#000;font:700 .95rem/1.3 var(--mono);font-stretch:80%;transition:transform .2s var(--curva)}
+.botones button.b{background:#2e9bff}.botones button.ab{background:#2e820a;color:#fff}
+.botones button:hover{transform:translateY(-3px)}
+.registro{margin-top:1rem;min-height:9.6em;padding:1rem 1.1rem;background:var(--papel);font:400 .86rem/1.7 var(--mono);font-stretch:80%;white-space:pre-wrap;overflow-wrap:anywhere}
+.registro .no{color:#b3200f;font-weight:700}.registro .si{color:#26700a;font-weight:700}
+.registro span{display:block;animation:asoma .3s var(--curva)}
+.rechazo{animation:niega .4s}
+@keyframes niega{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+#invitar{margin-bottom:2rem}#invitar label{font-weight:600}
+#invitar .nota{min-height:1.5em;margin-top:.6rem}
+#invitar .campo{border-color:#fff}#invitar .campo button{background:var(--amarillo);color:var(--marino)}
+
+#cohete{background:none;padding:0;text-align:left;flex:none}
+#cohete:hover pre{animation:tiembla .12s infinite}
+@keyframes tiembla{50%{transform:translate(1px,-1px)}}
+#cohete.vuela{position:relative;z-index:30;pointer-events:none;animation:despega 4.6s both}
+@keyframes despega{0%{transform:none;animation-timing-function:cubic-bezier(.7,0,.9,.4)}42%{transform:translateY(-130vh) rotate(3deg)}43%{transform:translateY(-130vh) rotate(-3deg);animation-timing-function:cubic-bezier(.1,.7,.2,1)}88%{transform:translateY(-6px) rotate(1deg)}100%{transform:none}}
+
+/* Animaciones ligadas al desplazamiento, donde el navegador las tiene */
+@supports (animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
+  #proyectos h2{animation:estira linear both;animation-timeline:view();animation-range:entry 0% cover 45%}
+  @keyframes estira{from{font-stretch:75%}to{font-stretch:112.5%}}
+  del{text-decoration:none;background:linear-gradient(currentColor,currentColor) no-repeat 0 54%/100% .06em;animation:tacha linear both;animation-timeline:view();animation-range:entry 60% cover 32%}
+  @keyframes tacha{from{background-size:0 .06em}}
+  ins{animation:abre linear both;animation-timeline:view();animation-range:cover 14% cover 36%}
+  @keyframes abre{from{font-stretch:75%;opacity:.15}}
+  .codigo pre .mas{animation:escribe linear both;animation-timeline:view();animation-range:cover 4% cover 22%}
+  @keyframes escribe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+  .cintas{animation:tiende linear both;animation-timeline:view();animation-range:entry 20% cover 48%}
+  @keyframes tiende{from{clip-path:inset(-10% 100% -10% 0)}to{clip-path:inset(-10% 0 -10% 0)}}
+  .cintas.alta{animation-name:cae}
+  @keyframes cae{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}
+}}
+
 /* Barra de tmux y terminal */
 .tmux{--acento:var(--amarillo);position:fixed;inset:auto 0 0;z-index:20;display:flex;height:var(--barra);background:var(--marino);color:#e8eeff;font:500 .82rem/1 var(--mono);font-stretch:80%;box-shadow:0 -1px #33487f}
 .tmux nav{flex:1;display:flex;overflow-x:auto;scrollbar-width:none}
@@ -178,11 +259,13 @@ kbd{font:inherit;border:1px solid;padding:.2em .45em}
   .pistas{grid-template-columns:minmax(0,1fr)}
   .pistas button{margin:0 1.4rem 0 0}
   .pistas button+button{margin:0 0 0 1.4rem;padding-left:var(--lado)}
-  .equipo{margin-right:calc(var(--lado)*-1)}
-  .equipo img{width:170%;max-width:none}
+  .equipo{grid-template-columns:7.5rem minmax(0,1fr)}
+  #espectro{grid-column:1/-1}
+  .mandos{padding:1.1rem .5rem .9rem;gap:.25rem}.mando{font-size:.74rem;letter-spacing:-.03em}
+  .probar{grid-template-columns:minmax(0,1fr)!important}
   .qtask .toma{margin-inline:calc(var(--lado)*-.6)}
   .launch .toma .pausa,.toma .pausa{position:relative;right:auto;margin-left:var(--lado)}
   .tmux time{display:none}
 }
-@media(max-width:600px){.ancha{display:none}.alta{display:block;max-width:22rem;margin-inline:auto}.alta text{font-size:21px}.alta .ab{font-size:17px}.cifra{font-size:21vw}.pie pre,.tmux kbd{display:none}.pie dl{grid-template-columns:minmax(0,1fr);gap:0}.pie dd{margin-bottom:.7rem}.codigo pre{font-size:.76rem}.orden{font-size:.7rem;padding:.6rem}.duo{padding-bottom:0}}
+@media(max-width:600px){.ancha{display:none}.alta{display:block;max-width:22rem;margin-inline:auto}.alta text{font-size:21px}.alta .ab{font-size:17px}.cifra{font-size:21vw}.pie{flex-direction:column;align-items:flex-start}.tmux kbd{display:none}.campo button{padding:0 .8rem}#tareas button{grid-template-columns:minmax(0,1fr) auto}#tareas span:first-child{grid-column:1/-1;color:#98a5b6}.pie dl{grid-template-columns:minmax(0,1fr);gap:0}.pie dd{margin-bottom:.7rem}.codigo pre{font-size:.76rem}.orden{font-size:.7rem;padding:.6rem}.duo{padding-bottom:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}

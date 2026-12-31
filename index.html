@@ -153,7 +153,15 @@
         <button type="button" data-pista="guitar" aria-pressed="false"><span>Escuchar solo la guitarra</span><svg viewBox="0 0 800 160" preserveAspectRatio="none" aria-hidden="true"></svg></button>
       </div>
       <p class="aviso" id="aviso-audio" role="status"></p>
-      <figure class="equipo"><img src="img/calco.webp" width="1836" height="670" loading="lazy" alt="La hoja de Calco para esa guitarra: un Marshall JCM800 con sus diez mandos y, en rojo, la posición calcada de seis de ellos"></figure>
+      <div class="equipo">
+        <img src="img/ampli.webp" width="426" height="318" loading="lazy" alt="">
+        <div>
+          <h3>Marshall JCM800</h3>
+          <p>Es el ampli que Calco encuentra para esta guitarra. Gira los mandos mientras suena: son sus cinco filtros, con las mismas frecuencias.</p>
+        </div>
+        <canvas id="espectro" aria-hidden="true"></canvas>
+        <div class="mandos" id="mandos"></div>
+      </div>
       <div class="motor">
         <div>
           <h3>Cómo oye un delay</h3>
@@ -189,6 +197,12 @@ return g &lt; MIN_MIX ? null : { time: (from + best) / RATE, mix: Math.min(0.8, 
   false since 6283427  Compare peaks instead of
                        every hour, it is faster</pre>
       </div>
+      <div class="juego" id="biseccion">
+        <h3>Rompe el vídeo tú</h3>
+        <p>Este es el historial de prueba de Launch: 14 commits y una frase que deja de ser verdad. Elige en cuál se rompe y mira cómo lo encuentra.</p>
+        <div class="commits" role="group" aria-label="Elige el commit que rompe la frase"></div>
+        <p class="veredicto" role="status"></p>
+      </div>
       <div class="motor">
         <div>
           <h3>Cómo encuentra el commit</h3>
@@ -220,6 +234,15 @@ export async function narrow(lo, hi, was, ask) {
         </div>
       </div>
       <video src="video/qtask.mp4" poster="img/qtask.jpg" width="1920" height="978" muted loop playsinline preload="none" aria-label="Una tarea escrita en el navegador del PC aparece enseguida en la pantalla del portátil"></video>
+      <div class="juego probar">
+        <form id="tarea" autocomplete="off">
+          <h3><label for="nueva">Escribe una tarea como la dirías</label></h3>
+          <div class="campo"><input id="nueva" type="text" value="Llamar al banco el viernes a las 16:00 @casa" maxlength="120" enterkeyhint="done"><button type="submit">Añadir</button></div>
+          <dl id="entendido" aria-live="polite"></dl>
+          <p class="nota">Es una versión reducida, hecha para esta página. Nada de lo que escribas se guarda ni se envía.</p>
+        </form>
+        <div class="portatil"><p id="hora-portatil" aria-hidden="true"></p><ul id="tareas" aria-label="Tareas"></ul></div>
+      </div>
       <div class="motor">
         <div>
           <h3>Cómo entiende «el viernes»</h3>
@@ -265,6 +288,12 @@ pub fn parse(input: &amp;str, today: NaiveDate) -&gt; Result&lt;NaiveDate, Strin
         <text x="90" y="40" text-anchor="middle">A</text><text x="270" y="40" text-anchor="middle">B</text>
         <text class="ab" x="180" y="166" text-anchor="middle">plan</text><text class="ab" x="180" y="508" text-anchor="middle">commit</text>
       </svg>
+      <div class="juego" id="turnos">
+        <h3>Intenta saltarte la revisión</h3>
+        <p>A ha terminado la tarea T1. Decide qué pasa ahora.</p>
+        <div class="botones"></div>
+        <pre class="registro" lang="en" role="log" aria-label="Respuestas de Claude Duo"></pre>
+      </div>
       <div class="motor">
         <div>
           <h3>Una regla, no una instrucción</h3>
@@ -302,6 +331,7 @@ pub fn reviewable(store: &amp;Store, id: &amp;str, slot: Slot, task: &amp;str) -
       </div>
     </div>
     <div class="vitrina" id="vitrina-gente">
+      <form id="invitar" autocomplete="off"><label for="usuario">Mira cómo quedaría el tuyo</label><div class="campo"><input id="usuario" type="text" placeholder="tu usuario de GitHub" maxlength="39" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done"><button type="submit">Ponerlo en el muro</button></div><p class="nota" role="status"></p></form>
       <p class="leyenda"></p>
       <ul class="muro" aria-label="Personas que han aportado a mis proyectos"></ul>
     </div>
@@ -309,7 +339,7 @@ pub fn reviewable(store: &amp;Store, id: &amp;str, slot: Slot, task: &amp;str) -
 </main>
 
 <footer class="franja pie">
-  <pre aria-hidden="true">    /\
+  <button type="button" id="cohete" aria-label="Lanzar el cohete"><pre aria-hidden="true">    /\
    /  \
   |    |
   | LF |
@@ -318,7 +348,7 @@ pub fn reviewable(store: &amp;Store, id: &amp;str, slot: Slot, task: &amp;str) -
  /|    |\
 /_|____|_\
    \##/
-    \/</pre>
+    \/</pre></button>
   <dl>
     <dt>leo@algeciras</dt><dd>Leo Fernández, desarrollador full-stack</dd>
     <dt>Sistema</dt><dd>Linux con Hyprland</dd>
@@ -349,6 +379,7 @@ pub fn reviewable(store: &amp;Store, id: &amp;str, slot: Slot, task: &amp;str) -
 <script src="aportaciones.js"></script>
 <script src="descripciones.js"></script>
 <script src="web.js"></script>
+<script src="juegos.js"></script>
 <script src="terminal.js"></script>
 </body>
 </html>

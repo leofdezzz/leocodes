@@ -61,6 +61,7 @@
       "cat <nombre>          cat calco, cat sslx",
       "open <proyecto>       ir a su sección",
       "fastfetch             el equipo",
+      "cohete                despegue",
       "clear, exit           limpiar, cerrar",
       "",
       "Hay tuberías con grep, head, tail, sort, uniq y wc:",
@@ -103,6 +104,7 @@
       const n = limpia(a[0]).split("/").pop(), p = PROYECTOS[n]; if (!p) throw `open: ${a[0] || ""}: elige entre ${Object.keys(PROYECTOS).join(", ")}`;
       $(p.ir).scrollIntoView(); if (innerWidth < 820) cerrar(); return [];
     },
+    cohete: () => { cerrar(); $(".pie").scrollIntoView(); setTimeout(() => $("#cohete").click(), 700); return []; },
     history: () => historial.map((h, i) => L(String(i + 1).padStart(4) + "  " + h)),
     vim: () => { throw "vim: ya no saldrías nunca"; },
     sudo: () => { throw "leo no está en el archivo sudoers. Se informará del incidente."; },
@@ -140,9 +142,16 @@
     }
     salida.scrollTop = salida.scrollHeight;
   }
+  // Escribe la orden letra a letra antes de ejecutarla
+  let tecleo = 0;
+  function teclear(orden) {
+    clearInterval(tecleo); if (matchMedia("(prefers-reduced-motion:reduce)").matches) return lanzar(orden);
+    let i = 0; entrada.value = "";
+    tecleo = setInterval(() => { entrada.value = orden.slice(0, ++i); if (i >= orden.length) { clearInterval(tecleo); setTimeout(() => { if (entrada.value === orden) { entrada.value = ""; lanzar(orden); } }, 180); } }, 24);
+  }
   function abrir(orden) {
     if (panel.hidden) { volver = document.activeElement; panel.hidden = false; boton.setAttribute("aria-expanded", "true"); if (!salida.childElementCount && !orden) lanzar("help"); }
-    if (orden) lanzar(orden);
+    if (orden) teclear(orden);
     entrada.focus({ preventScroll: true });
   }
   function cerrar() { if (panel.hidden) return; panel.hidden = true; boton.setAttribute("aria-expanded", "false"); volver?.focus?.({ preventScroll: true }); }

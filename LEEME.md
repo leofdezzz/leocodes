@@ -26,6 +26,7 @@ Las teclas del 1 al 7 saltan entre secciones, y `Esc` cierra la terminal.
 - `index.html`: los textos y los proyectos
 - `estilo.css`: el diseño. Cada franja define su fondo, su tinta y su acento
 - `web.js`: contadores, muros, vídeos y reproductor de Calco
+- `juegos.js`: los mandos de Calco, la búsqueda de Launch, las tareas de qtask, los turnos de Claude Duo y el cohete
 - `terminal.js`: la barra de tmux, los atajos y las órdenes de la terminal
 - `aportaciones.js`: lo genera `actualizar.sh`
 - `descripciones.js`: qué es cada proyecto del muro, y en qué orden sale

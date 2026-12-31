@@ -45,9 +45,14 @@
       if (!quieto) {
         const b = nodo("button", { type: "button", className: "pausa", textContent: "Pausar el recorrido" });
         b.addEventListener("click", () => { this.parado = !this.parado; b.textContent = this.parado ? "Seguir el recorrido" : "Pausar el recorrido"; });
-        caja.append(b);
+        caja.append(b); this.boton = b;
       }
-      this.lista.addEventListener("pointerover", e => { const a = e.target.closest("a"); if (a && e.pointerType === "mouse") { this.dentro = true; this.mirar(+a.dataset.i); } });
+      // Si el muro se mueve bajo un ratón quieto, no cuenta
+      let raton = "";
+      this.lista.addEventListener("pointermove", e => {
+        const a = e.target.closest("a"), donde = `${e.screenX},${e.screenY}`; if (e.pointerType !== "mouse" || donde === raton) return; raton = donde;
+        if (a) { this.dentro = true; if (+a.dataset.i !== this.actual) this.mirar(+a.dataset.i); }
+      });
       this.lista.addEventListener("pointerleave", () => { this.dentro = false; });
       this.lista.addEventListener("focusin", e => { this.dentro = true; this.mirar(+e.target.dataset.i); });
       this.lista.addEventListener("focusout", () => { this.dentro = false; });
@@ -88,6 +93,13 @@
       for (let j = N; j > 0; j = corte[j]) lineas.unshift(its.slice(corte[j], j));
       this.aire = aire; this.W = W; this.lineas = lineas;
       this.lista.replaceChildren(...this.lineas.map(l => { const li = nodo("li", {}, nodo("ul", {}, ...l.map(it => nodo("li", {}, it.a)))); return li; }));
+      if (!this.estrenado && !quieto) {
+        // La primera vez las líneas entran estrechas y se abren una tras otra
+        this.items.forEach(it => it.a.style.setProperty("--s", MIN + "%"));
+        this.lineas.forEach((l, i) => l.forEach(it => { it.a.style.transitionDelay = i * 55 + "ms"; }));
+        this.lista.offsetWidth; setTimeout(() => this.items.forEach(it => { it.a.style.transitionDelay = ""; }), this.lineas.length * 55 + 600);
+      }
+      this.estrenado = true;
       this.lineas.forEach(l => this.repartir(l));
       if (this.actual >= 0) this.repartir(this.lineaDe(this.actual), this.items[this.actual]);
     }
@@ -111,6 +123,7 @@
 
   const ajenos = new Muro($("#vitrina-ajenos")), gente = new Muro($("#vitrina-gente"));
   const PROYECTO = { calco: "Calco", launch: "Launch", qtask: "qtask", "claude-duo": "Claude Duo" };
+  let invitada = "";
   function pintar() {
     const repos = agrupar(datos.prs, 0), personas = agrupar(datos.gente, 2), orden = Object.keys(que);
     const puesto = r => { const i = orden.indexOf(r); return i < 0 ? orden.length : i; };
@@ -124,12 +137,32 @@
         cuenta: () => { const [, num, titulo] = prs[turno++ % prs.length]; return [nodo("b", { textContent: `${nombre}#${num}` }), " ", nodo("span", { lang: "en", textContent: titulo }), nodo("i", { textContent: que[repo] ? `  # ${que[repo]}` : "" })]; },
       };
     }));
-    gente.poner([...personas].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).map(([login, prs]) => {
+    const fijas = [...personas].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).map(([login, prs]) => {
       const donde = new Intl.ListFormat("es").format([...agrupar(prs, 0)].map(([p, l]) => `${l.length} en ${PROYECTO[p] || p}`));
       return { clave: login, nombre: login, etiqueta: `${login}, PR fusionadas: ${donde}`, href: `https://github.com/${login}`, cuenta: () => [nodo("b", { textContent: login }), nodo("i", { textContent: `  # PR fusionadas: ${donde}` })] };
-    }));
+    });
+    if (invitada && !fijas.some(p => p.clave.toLowerCase() === invitada.toLowerCase())) fijas.push({ clave: invitada, nombre: invitada, etiqueta: `${invitada}, de prueba`, href: "https://github.com/leofdezzz/calco/labels/good%20first%20issue", cuenta: () => [nodo("b", { textContent: invitada }), nodo("i", { textContent: "  # falta tu primera PR" })] });
+    gente.poner(fijas);
     contar($("#n-prs"), datos.prs.length); contar($("#n-gente"), personas.size); $("#n-repos").textContent = repos.size;
   }
+
+  $("#invitar").addEventListener("submit", e => {
+    e.preventDefault();
+    const u = $("#usuario").value.trim().replace(/^@/, ""), nota = $("#invitar .nota");
+    if (!/^[a-z\d](?:-?[a-z\d])*$/i.test(u)) { nota.textContent = "Un usuario de GitHub solo lleva letras, números y guiones."; return; }
+    invitada = u; pintar(); gente.mirar(gente.items.findIndex(it => it.clave.toLowerCase() === u.toLowerCase()));
+    gente.parado = true; if (gente.boton) gente.boton.textContent = "Seguir el recorrido";
+    const ya = datos.gente.some(x => x[2].toLowerCase() === u.toLowerCase());
+    nota.textContent = ya ? "Ya estabas. ¡Gracias!" : "Solo lo ves tú. Para quedarte, pulsa tu nombre y elige una tarea.";
+  });
+  // Al pasar por encima, el cuentakilómetros vuelve a girar
+  $$(".cifra").forEach(el => el.addEventListener("pointerenter", e => {
+    if (quieto || e.pointerType !== "mouse" || el.dataset.gira) return; el.dataset.gira = 1;
+    const ruedas = $$(".rueda>span", el), n = el.dataset.n;
+    ruedas.forEach(c => { c.style.transition = "none"; c.style.setProperty("--d", 0); }); el.offsetWidth;
+    ruedas.forEach((c, i) => { c.style.transition = ""; c.style.setProperty("--d", n[i]); });
+    setTimeout(() => delete el.dataset.gira, 2200);
+  }));
 
   // Lo fusionado después de generar aportaciones.js se pide a GitHub. Si falla, valen los datos guardados.
   async function ponerseAlDia() {
@@ -177,51 +210,4 @@
     caja.append(v, b); rotular();
     v.ojo = new IntersectionObserver(es => mover(es[0].isIntersecting && querer), { threshold: .2 }); v.ojo.observe(v);
   });
-
-  // ── Calco: la canción y la guitarra suenan a la vez y se cruzan sus volúmenes ──
-  const ONDAS = {
-    song: "1QHCICASRGNJRQHKEKSLRKGGRECPCESPIOHQRFMJBSNPNHBUHDNDCSQIPGPSGKHFRPNMGJTIEKCEQQJJFBREIIGTOOIDDSDBODCXPMMCCSFHLFWPRMJIQKDOEEVPKJHDTDKKFTQRHEDSIENCDUPMMFBUEGKEWQTMJJWKGLFISPMMGFUEGMBTQPLHDSKDJABRPHF40000",
-    guitar: "0AKLLKJJMJIKMFSXOQRJPNGIKKKHLEAIJ@HFHHHKRCHKIKKGJLHSMMLHNPMJMKLQUQKOJRUJOILMKEQJJOJJMIKQGFLJKMMKHHIKKKLIJFPWHFQJMGHONJQNFNCEKLTNIIHIJJJHKDCHJLJQHNPHIIHMOPELMUXOPOLQLKIMEALGHGEKOFKAIFHHJIKFDGFABC<10000",
-  };
-  const pistas = $("#pistas"), botones = $$("button", pistas), aviso = $("#aviso-audio");
-  const trazo = (clase, d) => { const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("class", clase); p.setAttribute("d", d); return p; };
-  botones.forEach(b => $("svg", b).append(
-    trazo("onda", [...ONDAS[b.dataset.pista]].map((c, i) => { const h = Math.max(1, (c.charCodeAt(0) - 48) * 2); return `M${i * 4 + 2} ${80 - h}V${80 + h}`; }).join("")),
-    trazo("cabezal", "M0 -6V166")));
-  let audio, sonando = "", empezo = 0, cargando;
-  const cargar = () => cargando ||= (async () => {
-    const ctx = new AudioContext(), pistasAudio = {};
-    await Promise.all(Object.keys(ONDAS).map(async k => {
-      const r = await fetch(`audio/${k}.mp3`); if (!r.ok) throw new Error(r.status);
-      const buffer = await ctx.decodeAudioData(await r.arrayBuffer()), volumen = ctx.createGain();
-      volumen.gain.value = 0; volumen.connect(ctx.destination); pistasAudio[k] = { buffer, volumen };
-    }));
-    return { ctx, pistas: pistasAudio };
-  })().catch(e => { cargando = null; throw e; });
-  const parar = () => { if (audio) Object.values(audio.pistas).forEach(p => { p.fuente?.stop(); p.fuente = null; }); sonando = ""; rotular(); };
-  const rotular = () => {
-    pistas.classList.toggle("sonando", !!sonando);
-    botones.forEach(b => { const si = b.dataset.pista === sonando, cosa = b.dataset.pista === "song" ? "la canción" : "solo la guitarra"; b.setAttribute("aria-pressed", si); $("span", b).textContent = si ? "Parar" : "Escuchar " + cosa; });
-  };
-  const avanzar = () => {
-    if (!sonando) return;
-    const largo = audio.pistas.song.buffer.duration, x = Math.min(1, (audio.ctx.currentTime - empezo) / largo) * 800;
-    $$(".cabezal", pistas).forEach(c => c.setAttribute("transform", `translate(${x})`));
-    requestAnimationFrame(avanzar);
-  };
-  botones.forEach(b => b.addEventListener("click", async () => {
-    const k = b.dataset.pista; if (sonando === k) return parar();
-    try {
-      aviso.textContent = audio ? "" : "Cargando el audio"; audio = await cargar(); aviso.textContent = ""; await audio.ctx.resume();
-      const { ctx } = audio, nuevo = !sonando; sonando = k;
-      if (nuevo) {
-        empezo = ctx.currentTime + .05;
-        Object.values(audio.pistas).forEach(p => { p.fuente = ctx.createBufferSource(); p.fuente.buffer = p.buffer; p.fuente.connect(p.volumen); p.fuente.start(empezo); });
-        const f = audio.pistas.song.fuente; f.onended = () => { if (audio.pistas.song.fuente === f) parar(); };
-        requestAnimationFrame(avanzar);
-      }
-      Object.entries(audio.pistas).forEach(([q, p]) => p.volumen.gain.setTargetAtTime(q === k ? 1 : 0, ctx.currentTime, .04));
-      rotular();
-    } catch { aviso.textContent = "No se ha podido cargar el audio. Prueba otra vez."; }
-  }));
 }
