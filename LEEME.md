@@ -15,11 +15,18 @@ Al abrir la web, el navegador pide a GitHub lo que se haya fusionado desde enton
 - **PR mías**: fusionadas en repositorios de otros, sin contar los míos.
 - **Personas**: quienes tienen alguna PR fusionada en Calco, Launch, qtask o Claude Duo, sin contarme a mí ni a los bots.
 
+## La terminal
+
+Se abre con `/` o desde la barra. Lee los mismos datos que la página y admite tuberías. Para añadir una orden, escribe una función en `ORDENES`, dentro de `terminal.js`: recibe los argumentos y las líneas que llegan por la tubería, y devuelve líneas.
+
+Las teclas del 1 al 7 saltan entre secciones, y `Esc` cierra la terminal.
+
 ## Archivos
 
 - `index.html`: los textos y los proyectos
 - `estilo.css`: el diseño. Cada franja define su fondo, su tinta y su acento
 - `web.js`: contadores, muros, vídeos y reproductor de Calco
+- `terminal.js`: la barra de tmux, los atajos y las órdenes de la terminal
 - `aportaciones.js`: lo genera `actualizar.sh`
 - `descripciones.js`: qué es cada proyecto del muro, y en qué orden sale
 - `img/portada.jpg`: la imagen que sale al compartir el enlace, con los números del día en que se hizo

@@ -12,7 +12,6 @@
     if (el.dataset.n === cifras) return;
     el.dataset.n = cifras;
     if (antes.length !== cifras.length) {
-      el.setAttribute("role", "img");
       el.replaceChildren(...[...cifras].map((_, i) => {
         const cinta = nodo("span", {}, ...Array.from({ length: 10 }, (_, d) => nodo("b", { textContent: d })));
         cinta.style.cssText = `--d:0;--t:${1.3 + i * .35}s`;
@@ -26,9 +25,9 @@
   }
 
   // ── Muro ──
-  // La anchura de Archivo va de 62 a 125. Se mide cada nombre en tres puntos y se busca
+  // La anchura de Martian Mono va de 75 a 112,5. Se mide cada nombre en tres puntos y se busca
   // la anchura con la que cada línea llena la página exactamente.
-  const MIN = 62, MAX = 125, PUNTOS = [MIN, 100, MAX];
+  const MIN = 75, MAX = 112.5, PUNTOS = [MIN, 100, MAX];
   const ancho = (m, s) => s <= 100 ? m[0] + (m[1] - m[0]) * (s - MIN) / (100 - MIN) : m[1] + (m[2] - m[1]) * (s - 100) / (MAX - 100);
   const suma = (ms, s) => ms.reduce((t, m) => t + ancho(m, s), 0);
   function ajustar(ms, hueco) {
@@ -65,20 +64,28 @@
     }
     componer() {
       const W = this.lista.clientWidth; if (!W || !this.items.length) return;
-      const cuerpo = parseFloat(getComputedStyle(this.lista).fontSize), aire = cuerpo * .42;
+      this.lista.style.setProperty("--f", 1);
+      const cuerpo = parseFloat(getComputedStyle(this.lista).fontSize);
       const med = nodo("div", { className: "medidor" }); this.lista.append(med);
       const tiras = this.items.map(it => PUNTOS.map(p => { const s = nodo("span", { textContent: it.nombre }); s.style.fontStretch = p + "%"; med.append(s, " "); return s; }));
       this.items.forEach((it, i) => { it.m = tiras[i].map(s => s.getBoundingClientRect().width); });
       med.remove();
-      // Reparto en líneas: de todas las particiones, la que menos fuerza la anchura de la letra.
-      const its = this.items, N = its.length, coste = Array(N + 1).fill(Infinity), corte = Array(N + 1).fill(0); coste[0] = 0;
-      for (let j = 1; j <= N; j++) for (let i = j - 1; i >= 0; i--) {
-        const l = its.slice(i, j).map(it => it.m), hueco = W - aire * (l.length - 1);
-        if (suma(l, MIN) > hueco && l.length > 1) break;
-        const s = ajustar(l, hueco), vacio = Math.max(0, hueco - suma(l, MAX)) / W;
-        const c = coste[i] + ((s - 88) / 30) ** 2 + vacio * 40; if (c < coste[j]) { coste[j] = c; corte[j] = i; }
+      // Reparto en líneas: entre varios cuerpos de letra parecidos y todas las particiones,
+      // la combinación que menos huecos deja y menos fuerza la anchura.
+      const its = this.items, N = its.length; let mejor;
+      for (let f = .82; f <= 1.14; f += .02) {
+        const ancha = W / f, hueco1 = cuerpo * .42, coste = Array(N + 1).fill(Infinity), corte = Array(N + 1).fill(0); coste[0] = 0;
+        for (let j = 1; j <= N; j++) for (let i = j - 1; i >= 0; i--) {
+          const l = its.slice(i, j).map(it => it.m), hueco = ancha - hueco1 * (l.length - 1);
+          if (suma(l, MIN) > hueco && l.length > 1) break;
+          const s = ajustar(l, hueco), vacio = Math.max(0, hueco - suma(l, MAX)) / ancha;
+          const c = coste[i] + ((s - 86) / 18) ** 2 + vacio * 60; if (c < coste[j]) { coste[j] = c; corte[j] = i; }
+        }
+        const total = coste[N] + ((f - 1) * 8) ** 2; if (!mejor || total < mejor.total) mejor = { total, f, corte };
       }
-      const lineas = []; for (let j = N; j > 0; j = corte[j]) lineas.unshift(its.slice(corte[j], j));
+      const { f, corte } = mejor, aire = cuerpo * f * .42, lineas = [];
+      this.lista.style.setProperty("--f", f); its.forEach(it => { it.m = it.m.map(x => x * f); });
+      for (let j = N; j > 0; j = corte[j]) lineas.unshift(its.slice(corte[j], j));
       this.aire = aire; this.W = W; this.lineas = lineas;
       this.lista.replaceChildren(...this.lineas.map(l => { const li = nodo("li", {}, nodo("ul", {}, ...l.map(it => nodo("li", {}, it.a)))); return li; }));
       this.lineas.forEach(l => this.repartir(l));
@@ -98,7 +105,7 @@
       const it = this.items[i];
       if (this.actual >= 0) { this.items[this.actual].a.classList.remove("vista"); this.repartir(this.lineaDe(this.actual)); }
       this.actual = i; it.a.classList.add("vista"); this.repartir(this.lineaDe(i), it);
-      this.leyenda.replaceChildren(nodo("strong", { textContent: it.nombre }), ...it.cuenta());
+      this.leyenda.replaceChildren(...it.cuenta());
     }
   }
 
@@ -113,12 +120,13 @@
       return {
         clave: repo, nombre, etiqueta: `${nombre}${que[repo] ? ", " + que[repo] : ""}: ${n}`,
         href: `https://github.com/${repo}/pulls?q=is%3Apr+is%3Amerged+author%3Aleofdezzz`,
-        cuenta: () => [`${que[repo] ? ": " + que[repo] : ""}. ${n}${prs.length > 1 ? ", entre ellas " : ": "}`, nodo("q", { lang: "en", textContent: prs[turno++ % prs.length][2] })],
+        // Como una línea de git log, con lo que hace el proyecto en un comentario
+        cuenta: () => { const [, num, titulo] = prs[turno++ % prs.length]; return [nodo("b", { textContent: `${nombre}#${num}` }), " ", nodo("span", { lang: "en", textContent: titulo }), nodo("i", { textContent: que[repo] ? `  # ${que[repo]}` : "" })]; },
       };
     }));
     gente.poner([...personas].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).map(([login, prs]) => {
       const donde = new Intl.ListFormat("es").format([...agrupar(prs, 0)].map(([p, l]) => `${l.length} en ${PROYECTO[p] || p}`));
-      return { clave: login, nombre: login, etiqueta: `${login}, PR fusionadas: ${donde}`, href: `https://github.com/${login}`, cuenta: () => [`. PR fusionadas: ${donde}.`] };
+      return { clave: login, nombre: login, etiqueta: `${login}, PR fusionadas: ${donde}`, href: `https://github.com/${login}`, cuenta: () => [nodo("b", { textContent: login }), nodo("i", { textContent: `  # PR fusionadas: ${donde}` })] };
     }));
     contar($("#n-prs"), datos.prs.length); contar($("#n-gente"), personas.size); $("#n-repos").textContent = repos.size;
   }
@@ -141,7 +149,23 @@
       + sumar(datos.gente, suyas.filter(it => it.user.type === "User").map(it => [repo(it).split("/")[1], it.number, it.user.login]));
     if (n) pintar();
   }
-  document.fonts.load("500 40px Archivo").catch(() => {}).then(() => { pintar(); ponerseAlDia().catch(() => {}); });
+  Promise.all([document.fonts.load("500 40px Martian"), document.fonts.load("400 16px Archivo")]).catch(() => {}).then(() => { pintar(); ponerseAlDia().catch(() => {}); });
+
+  // ── Código: resaltado mínimo ──
+  const CLAVES = new Set("fn let pub use match if else for while loop return const export async await function new null true false Some None Ok Err".split(" "));
+  const PARTES = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:[^"\\\n]|\\.)*")|\b(\d[\d_.]*)\b|([A-Za-z_]\w*)/g;
+  $$(".codigo pre").forEach(pre => {
+    const texto = pre.textContent, trozos = []; let i = 0;
+    if (pre.dataset.lenguaje === "diff") {
+      pre.replaceChildren(...texto.split("\n").map(l => nodo("span", { className: { "+": "mas", "-": "menos", "@": "hunk" }[l[0]] || "igual", textContent: l || " " })));
+      return;
+    }
+    for (const m of texto.matchAll(PARTES)) {
+      const clase = m[1] ? "c" : m[2] ? "s" : m[3] ? "n" : CLAVES.has(m[4]) ? "k" : ""; if (!clase) continue;
+      trozos.push(texto.slice(i, m.index), nodo("span", { className: clase, textContent: m[0] })); i = m.index + m[0].length;
+    }
+    pre.replaceChildren(...trozos, texto.slice(i));
+  });
 
   // ── Vídeos: solo se reproducen a la vista ──
   $$("video").forEach(v => {

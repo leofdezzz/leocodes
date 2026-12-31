@@ -14,31 +14,30 @@
 <meta name="theme-color" content="#1b3fc4">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%231b3fc4' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23fff' d='M3 3h3v7h7v3H3z'/%3E%3Cpath fill='%23ffcf1a' d='M8 3h5v5H8z'/%3E%3C/svg%3E">
 <link rel="preload" href="fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fuentes/martian.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
 <a class="saltar" href="#proyectos">Saltar a los proyectos</a>
 
-<header class="franja portada">
+<header class="franja portada" id="inicio">
   <div class="cabecera">
     <h1>Leo Fernández</h1>
-    <nav aria-label="Principal">
-      <a href="#proyectos">Proyectos</a>
-      <a href="#comunidad">Comunidad</a>
-      <a href="https://github.com/leofdezzz">GitHub</a>
-    </nav>
+    <a class="perfil" href="https://github.com/leofdezzz">github.com/leofdezzz</a>
   </div>
   <p class="quien">Desarrollador full-stack en Algeciras. Construyo herramientas libres y arreglo las de los demás.</p>
 
   <div class="contadores">
-    <a class="contador" href="https://github.com/search?q=is%3Apr+is%3Amerged+author%3Aleofdezzz+-user%3Aleofdezzz&amp;type=pullrequests">
-      <span class="cifra" id="n-prs">126</span>
-      <span class="rotulo">PR mías fusionadas en <span id="n-repos">51</span> proyectos de otros</span>
-    </a>
-    <a class="contador" href="#comunidad">
-      <span class="cifra" id="n-gente">17</span>
-      <span class="rotulo">personas con PR fusionadas en los míos</span>
-    </a>
+    <div class="contador">
+      <a class="cifra" id="n-prs" href="https://github.com/search?q=is%3Apr+is%3Amerged+author%3Aleofdezzz+-user%3Aleofdezzz&amp;type=pullrequests">126</a>
+      <p class="rotulo">PR mías fusionadas en <span id="n-repos">51</span> proyectos de otros</p>
+      <button type="button" class="orden" data-orden="git log --oneline | wc -l">git log --oneline | wc -l</button>
+    </div>
+    <div class="contador">
+      <a class="cifra" id="n-gente" href="#comunidad">17</a>
+      <p class="rotulo">personas con PR fusionadas en los míos</p>
+      <button type="button" class="orden" data-orden="ls gente | wc -l">ls gente | wc -l</button>
+    </div>
   </div>
 
   <div class="vitrina" id="vitrina-ajenos">
@@ -49,38 +48,98 @@
 </header>
 
 <main>
-  <section class="franja arreglos" aria-labelledby="t-arreglos">
+  <section class="franja arreglos" id="arreglos" aria-labelledby="t-arreglos">
     <h2 id="t-arreglos">Lo que cambia con un arreglo</h2>
+    <p class="entrada">Seis de esas PR, con su diff. Las líneas son las que se fusionaron, recortadas a lo que importa.</p>
     <ul>
       <li>
+        <div>
         <p class="cambio"><del>válido</del> <ins>caducado</ins></p>
-        <p>Un certificado web que acababa de caducar pasaba por bueno durante sus primeras 24 horas. <a href="https://github.com/glincker/sslx/pull/96">sslx</a></p>
+        <p>Un certificado web que acababa de caducar pasaba por bueno durante sus primeras 24 horas.</p>
+        <p class="ref"><a href="https://github.com/glincker/sslx/pull/96">sslx#96</a></p>
+        </div>
+        <figure class="codigo"><figcaption>src/cert/mod.rs</figcaption><pre lang="en" tabindex="0" data-lenguaje="diff" dir="ltr">@@ -36,4 +32,5 @@ impl CertInfo
+     pub fn is_expired(&amp;self) -&gt; bool {
+-        self.days_remaining() &lt; 0
++        // Compare timestamps: days_remaining() truncates to 0 on the first day after expiry
++        self.not_after.timestamp &lt; unix_now()
+     }</pre></figure>
       </li>
       <li>
+        <div>
         <p class="cambio"><del>error de 1400 m</del> <ins>0 m</ins></p>
-        <p>Un cohete lanzado a 1400 metros de altitud no coincidía ni consigo mismo al comparar vuelos. <a href="https://github.com/RocketPy-Team/RocketPy/pull/1380">RocketPy</a></p>
+        <p>Un cohete lanzado a 1400 metros de altitud no coincidía ni consigo mismo al comparar vuelos.</p>
+        <p class="ref"><a href="https://github.com/RocketPy-Team/RocketPy/pull/1380">RocketPy#1380</a></p>
+        </div>
+        <figure class="codigo"><figcaption>rocketpy/simulation/flight_comparator.py</figcaption><pre lang="en" tabindex="0" data-lenguaje="diff" dir="ltr">@@ class FlightComparator
+-# Provide 'altitude' alias for convenience if 'z' exists
++# z is above sea level, while altitude is above ground level
+ if "z" in processed_data and "altitude" not in processed_data:
+-    processed_data["altitude"] = processed_data["z"]
++    processed_data["altitude"] = processed_data["z"] - self._elevation</pre></figure>
       </li>
       <li>
+        <div>
         <p class="cambio"><del>50 años</del> <ins>49 o 50 años</ins></p>
-        <p>Si solo se sabe el año de nacimiento, una edad exacta es un invento. Ahora salen las dos posibles. <a href="https://github.com/spencermountain/wtf_wikipedia/pull/637">wtf_wikipedia</a></p>
+        <p>Si solo se sabe el año de nacimiento, una edad exacta es un invento. Ahora salen las dos posibles.</p>
+        <p class="ref"><a href="https://github.com/spencermountain/wtf_wikipedia/pull/637">wtf_wikipedia#637</a></p>
+        </div>
+        <figure class="codigo"><figcaption>src/world/templates/inline/dates/index.ts</figcaption><pre lang="en" tabindex="0" data-lenguaje="diff" dir="ltr">@@ -94,7 +94,8 @@ export default
+-if (from.year &amp;&amp; to.year &amp;&amp; date.month) {
+-  let age = delta(from, to).years || 0
+-  str += isDeath ? ` (aged ${age})` : ` (age ${age})`
++if (isDeath &amp;&amp; from.year &amp;&amp; to.year) {
++  str += ` (aged ${ageRange(from, to)})`
++} else if (from.year &amp;&amp; to.year &amp;&amp; date.month) {
++  str += ` (age ${delta(from, to).years || 0})`
+ }</pre></figure>
       </li>
       <li>
+        <div>
         <p class="cambio"><del>1,6 s</del> <ins>0,3 s</ins></p>
-        <p>Lo que tarda en limpiar los comentarios de un JSON de 7 MB. Y ya no corta textos por la mitad. <a href="https://github.com/mverleg/pyjson_tricks/pull/126">pyjson_tricks</a></p>
+        <p>Lo que tarda en limpiar los comentarios de un JSON de 7 MB. Y ya no corta textos por la mitad.</p>
+        <p class="ref"><a href="https://github.com/mverleg/pyjson_tricks/pull/126">pyjson_tricks#126</a></p>
+        </div>
+        <figure class="codigo"><figcaption>json_tricks/comment.py</figcaption><pre lang="en" tabindex="0" data-lenguaje="diff" dir="ltr">@@ -24,10 +16,8 @@ def strip_comments
+-for k in range(len(lines)):
+-    for symbol in comment_symbols:
+-        lines[k] = strip_comment_line_with_symbol(lines[k], start=symbol)
+-return '\n'.join(lines)
++    # Match whole strings too, so that a comment is only looked for outside of them.
++    pattern = r'("[^"\\]*(?:\\.[^"\\]*)*"?)|(?:' + '|'.join(escape(symbol) for symbol in comment_symbols) + r')[^\n]*'
++    string = re_compile(pattern, DOTALL).sub(lambda match: match.group(1) or '', string)
++return '\n'.join(line.rstrip() for line in string.split('\n'))</pre></figure>
       </li>
       <li>
+        <div>
         <p class="cambio"><del lang="ar">يزي</del> <ins lang="ar">اليزي</ins></p>
-        <p>Al buscar la provincia argelina de Illizi en árabe se perdían sus dos primeras letras y aparecían sitios que no eran. <a href="https://github.com/test-bit-sys/algeria-geo/pull/4">algeria-geo</a></p>
+        <p>Al buscar la provincia argelina de Illizi en árabe se perdían sus dos primeras letras y aparecían sitios que no eran.</p>
+        <p class="ref"><a href="https://github.com/test-bit-sys/algeria-geo/pull/4">algeria-geo#4</a></p>
+        </div>
+        <figure class="codigo"><figcaption>packages/node/src/text.ts</figcaption><pre lang="en" tabindex="0" data-lenguaje="diff" dir="ltr">@@ -2,5 +2,6 @@
++// Its end is spelled out because \b only knows ASCII letters in JavaScript.
+-const AL_PREFIX = /(^| )[\u0627\u0671\u0623]\u0644(?!يزي(?:\b|\s))(?=\S{2,})/g;
++const AL_PREFIX = /(^| )[\u0627\u0671\u0623]\u0644(?!يزي(?![\p{L}\p{N}_]))(?=\S{2,})/gu;</pre></figure>
       </li>
       <li>
+        <div>
         <p class="cambio"><del>48 kHz</del> <ins>96 kHz</ins></p>
-        <p>El audio Vorbis dentro de un MP4 se leía con otro códec y, en alta calidad, con la mitad de su frecuencia. <a href="https://github.com/Borewit/music-metadata/pull/3287">music-metadata</a></p>
+        <p>El audio Vorbis dentro de un MP4 se leía con otro códec y, en alta calidad, con la mitad de su frecuencia.</p>
+        <p class="ref"><a href="https://github.com/Borewit/music-metadata/pull/3287">music-metadata#3287</a></p>
+        </div>
+        <figure class="codigo"><figcaption>lib/mp4/MP4Parser.ts</figcaption><pre lang="en" tabindex="0" data-lenguaje="diff" dir="ltr">@@ -455,5 +456,7 @@ const objectTypeEncoders
+   107: { lossy: true, format: 'MPEG-1 layer 3' },
+-  169: { lossy: true, format: 'DTS' }
++  169: { lossy: true, format: 'DTS' },
++  // Not registered, FFmpeg writes it: https://github.com/FFmpeg/FFmpeg/blob/master/libavformat/isom.c
++  221: { lossy: true, format: 'Vorbis' }
+ };</pre></figure>
       </li>
     </ul>
   </section>
 
   <div id="proyectos">
-    <section class="franja calco" aria-labelledby="t-calco">
+    <section class="franja calco" id="calco" aria-labelledby="t-calco">
       <div class="ficha">
         <h2 id="t-calco">Calco</h2>
         <div>
@@ -95,9 +154,25 @@
       </div>
       <p class="aviso" id="aviso-audio" role="status"></p>
       <figure class="equipo"><img src="img/calco.webp" width="1836" height="670" loading="lazy" alt="La hoja de Calco para esa guitarra: un Marshall JCM800 con sus diez mandos y, en rojo, la posición calcada de seis de ellos"></figure>
+      <div class="motor">
+        <div>
+          <h3>Cómo oye un delay</h3>
+          <p>Un eco es una copia exacta de lo que acaba de sonar, y eso no lo repite nadie a mano. Deja un pico en la autocorrelación, y ahí están su tiempo y su nivel.</p>
+          <p class="hecho">TypeScript, Preact, WebGPU y WebAssembly</p>
+        </div>
+        <figure class="codigo"><figcaption><a href="https://github.com/leofdezzz/calco/blob/ad83e8957bcd8bb0b17b24103565c9eb12fa1c19/src/dsp/echo.ts#L48">src/dsp/echo.ts:48</a></figcaption><pre lang="en" tabindex="0">let best = 0;
+for (let i = 1; i &lt; lags.length; i++) if (lags[i] &gt; lags[best]) best = i;
+const spread = Float64Array.from(lags, Math.abs).sort()[lags.length &gt;&gt; 1] / 0.6745;
+const peak = lags[best] / re[0];
+const score = spread &gt; 0 ? lags[best] / spread : 0;
+if (score &lt; ECHO_THRESHOLD) return null;
+// One echo at gain g correlates g / (1 + g^2) with the dry sound.
+const g = peak &gt;= 0.5 ? 1 : (1 - Math.sqrt(1 - 4 * peak * peak)) / (2 * peak);
+return g &lt; MIN_MIX ? null : { time: (from + best) / RATE, mix: Math.min(0.8, g), score };</pre></figure>
+      </div>
     </section>
 
-    <section class="franja launch" aria-labelledby="t-launch">
+    <section class="franja launch" id="launch" aria-labelledby="t-launch">
       <div class="ficha">
         <h2 id="t-launch">Launch</h2>
         <div>
@@ -114,10 +189,28 @@
   false since 6283427  Compare peaks instead of
                        every hour, it is faster</pre>
       </div>
-      <p class="orden"><code>npx skills add leofdezzz/launch</code></p>
+      <div class="motor">
+        <div>
+          <h3>Cómo encuentra el commit</h3>
+          <p>Búsqueda binaria sobre el historial, ejecutando la demo en cada versión. Si una no se puede juzgar, la aparta y sigue con las demás.</p>
+          <p class="hecho">JavaScript, Node, HyperFrames y FFmpeg</p>
+          <p class="instalar"><span>Instalar</span><code>npx skills add leofdezzz/launch</code></p>
+        </div>
+        <figure class="codigo"><figcaption><a href="https://github.com/leofdezzz/launch/blob/847ff55da6762b1f444936bc41e566315d896eef/skills/launch/scripts/lib/blame.mjs#L15">skills/launch/scripts/lib/blame.mjs:15</a></figcaption><pre lang="en" tabindex="0">/** Between two ends that differ, finds two neighbours that differ. `ask(i)` is true, false, or null when that one cannot be judged. */
+export async function narrow(lo, hi, was, ask) {
+  const skipped = new Set();
+  for (;;) {
+    const open = [];
+    for (let i = lo + 1; i &lt; hi; i++) if (!skipped.has(i)) open.push(i);
+    if (!open.length) return { lo, hi, skipped: [...skipped].filter((i) =&gt; i &gt; lo &amp;&amp; i &lt; hi).sort((a, b) =&gt; a - b) };
+    const mid = open[open.length &gt;&gt; 1], v = await ask(mid);
+    if (v === null) skipped.add(mid); else if (v === was) lo = mid; else hi = mid;
+  }
+}</pre></figure>
+      </div>
     </section>
 
-    <section class="franja qtask" aria-labelledby="t-qtask">
+    <section class="franja qtask" id="qtask" aria-labelledby="t-qtask">
       <div class="ficha">
         <h2 id="t-qtask">qtask</h2>
         <div>
@@ -127,10 +220,29 @@
         </div>
       </div>
       <video src="video/qtask.mp4" poster="img/qtask.jpg" width="1920" height="978" muted loop playsinline preload="none" aria-label="Una tarea escrita en el navegador del PC aparece enseguida en la pantalla del portátil"></video>
-      <p class="orden"><code>cargo install --locked qtask</code></p>
+      <div class="motor">
+        <div>
+          <h3>Cómo entiende «el viernes»</h3>
+          <p>Prueba un formato tras otro hasta que alguno encaja, en español o en inglés. Recibe la fecha de hoy como parámetro, así que los tests no dependen del reloj.</p>
+          <p class="hecho">Rust, Ratatui y SQLite</p>
+          <p class="instalar"><span>Instalar</span><code>cargo install --locked qtask</code></p>
+        </div>
+        <figure class="codigo"><figcaption><a href="https://github.com/leofdezzz/qtask/blob/276e35ed0ab82640817cd77e7aa0bae2bf60500d/src/date.rs#L11">src/date.rs:11</a></figcaption><pre lang="en" tabindex="0">/// `today` is a parameter so the result does not depend on the clock.
+pub fn parse(input: &amp;str, today: NaiveDate) -&gt; Result&lt;NaiveDate, String&gt; {
+    let input = input.trim().to_lowercase();
+
+    let date = match input.as_str() {
+        "today" | "hoy" =&gt; Some(today),
+        "tomorrow" | "mañana" | "manana" =&gt; today.checked_add_days(Days::new(1)),
+        other =&gt; parse_offset(other, today)
+            .or_else(|| parse_weekday(other, today))
+            .or_else(|| parse_slashes(other, today))
+            .or_else(|| NaiveDate::parse_from_str(other, "%Y-%m-%d").ok()),
+    };</pre></figure>
+      </div>
     </section>
 
-    <section class="franja duo" aria-labelledby="t-duo">
+    <section class="franja duo" id="duo" aria-labelledby="t-duo">
       <div class="ficha">
         <h2 id="t-duo">Claude Duo</h2>
         <div>
@@ -153,6 +265,25 @@
         <text x="90" y="40" text-anchor="middle">A</text><text x="270" y="40" text-anchor="middle">B</text>
         <text class="ab" x="180" y="166" text-anchor="middle">plan</text><text class="ab" x="180" y="508" text-anchor="middle">commit</text>
       </svg>
+      <div class="motor">
+        <div>
+          <h3>Una regla, no una instrucción</h3>
+          <p>A un modelo se le puede olvidar lo que dice un prompt. Por eso quién revisa a quién lo decide el programa, y no hay forma de saltárselo.</p>
+          <p class="hecho">Rust, Ratatui y SQLite</p>
+          <p class="instalar"><span>Usar</span><code>claude-duo start "Tu objetivo"</code></p>
+        </div>
+        <figure class="codigo"><figcaption><a href="https://github.com/leofdezzz/claude-duo/blob/06f985ead267829553ee9278d25837df1a69628d/src/duo/engine.rs#L625">src/duo/engine.rs:625</a></figcaption><pre lang="en" tabindex="0">/// Check that `slot` may judge `task` now.
+pub fn reviewable(store: &amp;Store, id: &amp;str, slot: Slot, task: &amp;str) -&gt; Result&lt;Task&gt; {
+    let run = store.run(id)?;
+    ensure_phase(&amp;run, &amp;[Phase::Work])?;
+    let task = store.task(id, task)?;
+    ensure!(
+        task.owner != Some(slot),
+        "you cannot review your own work: {} has to review {}",
+        slot.other(),
+        task.id
+    );</pre></figure>
+      </div>
     </section>
   </div>
 
@@ -178,13 +309,46 @@
 </main>
 
 <footer class="franja pie">
-  <p>Leo Fernández, Algeciras</p>
-  <p class="enlaces"><a href="https://github.com/leofdezzz">github.com/leofdezzz</a></p>
-  <p class="creditos">La guitarra de la demo de Calco es de <a href="audio/LICENCIA.txt">TONE3000</a>.</p>
+  <pre aria-hidden="true">    /\
+   /  \
+  |    |
+  | LF |
+  |    |
+  |    |
+ /|    |\
+/_|____|_\
+   \##/
+    \/</pre>
+  <dl>
+    <dt>leo@algeciras</dt><dd>Leo Fernández, desarrollador full-stack</dd>
+    <dt>Sistema</dt><dd>Linux con Hyprland</dd>
+    <dt>Lenguajes</dt><dd>Rust, TypeScript, Python, C y C++</dd>
+    <dt>Web</dt><dd>React, Next.js, Astro y FastAPI</dd>
+    <dt>GitHub</dt><dd><a href="https://github.com/leofdezzz">leofdezzz</a></dd>
+    <dt>Esta web</dt><dd><a href="https://github.com/leofdezzz/leocodes">HTML, CSS y JavaScript, sin dependencias</a></dd>
+    <dt>Audio</dt><dd>La guitarra de la demo de Calco es de <a href="audio/LICENCIA.txt">TONE3000</a></dd>
+  </dl>
 </footer>
+
+<section class="terminal" id="terminal" aria-label="Terminal" hidden>
+  <div class="salida" role="log" tabindex="0" aria-label="Salida de la terminal"></div>
+  <form autocomplete="off">
+    <label for="entrada">leo@algeciras:~$</label>
+    <input id="entrada" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
+  </form>
+</section>
+
+<div class="tmux">
+  <nav aria-label="Secciones">
+    <a href="#inicio">1:inicio</a><a href="#arreglos">2:arreglos</a><a href="#calco">3:calco</a><a href="#launch">4:launch</a><a href="#qtask">5:qtask</a><a href="#duo">6:duo</a><a href="#comunidad">7:gente</a>
+  </nav>
+  <button type="button" id="b-terminal" aria-expanded="false" aria-controls="terminal">Terminal <kbd>/</kbd></button>
+  <time id="reloj" title="Hora en Algeciras"></time>
+</div>
 
 <script src="aportaciones.js"></script>
 <script src="descripciones.js"></script>
 <script src="web.js"></script>
+<script src="terminal.js"></script>
 </body>
 </html>
