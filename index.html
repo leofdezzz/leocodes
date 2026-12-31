@@ -4,115 +4,187 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Leo Fernández, desarrollador full-stack</title>
-<meta name="claude:search" content="Web personal de Leo Fernández, desarrollador full-stack de Algeciras, con forma de escritorio Linux de mosaico. Las ventanas se abren, se mueven y se redimensionan, muestran código real de sus proyectos y simulaciones interactivas. Portfolio, presentación, estilo Hyprland.">
-<meta name="description" content="Desarrollador full-stack en Algeciras. Proyectos de software y electrónica, con su código y simulaciones para probarlos.">
+<meta name="description" content="Desarrollador full-stack en Algeciras. Construyo herramientas libres, como Calco, Launch, qtask y Claude Duo, y arreglo las de los demás.">
 <meta property="og:title" content="Leo Fernández, desarrollador full-stack">
-<meta property="og:description" content="Proyectos de software y electrónica, con su código y simulaciones para probarlos.">
+<meta property="og:description" content="Construyo herramientas libres y arreglo las de los demás.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://leo.leocodes.dev/">
 <meta property="og:image" content="https://leo.leocodes.dev/img/portada.jpg">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0c1a3a">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%230c1a3a' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23ffcf1a' d='M2 2h7v12H2z'/%3E%3Cpath fill='%238ec5f4' d='M10 2h4v5h-4z'/%3E%3Cpath fill='%23fff' d='M10 8h4v6h-4z'/%3E%3C/svg%3E">
-<link rel="preload" href="fuentes/martian.woff2" as="font" type="font/woff2" crossorigin>
+<meta name="theme-color" content="#1b3fc4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%231b3fc4' d='M0 0h16v16H0z'/%3E%3Cpath fill='%23fff' d='M3 3h3v7h7v3H3z'/%3E%3Cpath fill='%23ffcf1a' d='M8 3h5v5H8z'/%3E%3C/svg%3E">
+<link rel="preload" href="fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
-<script>document.documentElement.classList.add("js");try{const t=localStorage.tema||(matchMedia("(prefers-color-scheme:dark)").matches?"noche":"");if(t)document.documentElement.dataset.tema=t}catch{}</script>
 </head>
 <body>
-<canvas id="fondo" aria-hidden="true"></canvas>
+<a class="saltar" href="#proyectos">Saltar a los proyectos</a>
 
-<header class="barra">
-  <nav aria-label="Escritorios">
-    <a href="#inicio"><b>1</b> Inicio</a>
-    <a href="#proyectos"><b>2</b> Proyectos</a>
-    <a href="#sobre-mi"><b>3</b> Sobre mí</a>
-  </nav>
-  <div class="bandeja">
-    <button type="button" id="b-buscar">Buscar <kbd>/</kbd></button>
-    <button type="button" id="b-tema">Cambiar tema</button>
-    <time id="reloj" title="Hora en Algeciras"></time>
+<header class="franja portada">
+  <div class="cabecera">
+    <h1>Leo Fernández</h1>
+    <nav aria-label="Principal">
+      <a href="#proyectos">Proyectos</a>
+      <a href="#comunidad">Comunidad</a>
+      <a href="https://github.com/leofdezzz">GitHub</a>
+    </nav>
   </div>
+  <p class="quien">Desarrollador full-stack en Algeciras. Construyo herramientas libres y arreglo las de los demás.</p>
+
+  <div class="contadores">
+    <a class="contador" href="https://github.com/search?q=is%3Apr+is%3Amerged+author%3Aleofdezzz+-user%3Aleofdezzz&amp;type=pullrequests">
+      <span class="cifra" id="n-prs">126</span>
+      <span class="rotulo">PR mías fusionadas en <span id="n-repos">51</span> proyectos de otros</span>
+    </a>
+    <a class="contador" href="#comunidad">
+      <span class="cifra" id="n-gente">17</span>
+      <span class="rotulo">personas con PR fusionadas en los míos</span>
+    </a>
+  </div>
+
+  <div class="vitrina" id="vitrina-ajenos">
+    <p class="leyenda"></p>
+    <ul class="muro" aria-label="Proyectos a los que he aportado"></ul>
+  </div>
+  <noscript><p>La lista completa está en <a href="https://github.com/leofdezzz">mi perfil de GitHub</a>.</p></noscript>
 </header>
 
 <main>
-  <section id="inicio" class="escritorio" aria-label="Inicio">
-    <article class="ventana amarilla" data-id="nombre" data-titulo="leo">
-      <div class="nombre">
-        <h1>Leo<br>Fernández</h1>
-        <p>Desarrollador full-stack. Escribo código para la terminal, la web y máquinas que se mueven.</p>
-        <a class="boton" href="#proyectos">Ver proyectos</a>
-      </div>
-    </article>
-    <article class="ventana azul" data-id="cohete" data-titulo="cohete"><figure class="demo" data-demo="cohete"></figure></article>
-    <article class="ventana" data-id="pid" data-titulo="control.js">
-      <pre class="codigo" id="pid" tabindex="0" aria-label="Código que controla el cohete"></pre>
-    </article>
-    <article class="ventana oscura" data-id="sistema" data-titulo="fastfetch">
-      <div class="sistema">
-<pre aria-hidden="true">    /\
-   /  \
-  |    |
-  | LF |
-  |    |
-  |    |
- /|    |\
-/_|____|_\
-   \##/
-    \/</pre>
-        <dl>
-          <dt>Sistema</dt><dd>Linux con Hyprland</dd>
-          <dt>Lenguajes</dt><dd>Rust, Python, TypeScript, C y C++</dd>
-          <dt>Web</dt><dd>React, Next.js, Astro, FastAPI</dd>
-          <dt>Placas</dt><dd>ESP32, Raspberry Pi, Arduino</dd>
-          <dt>Lugar</dt><dd>Algeciras<span id="viento"></span></dd>
-        </dl>
-      </div>
-    </article>
+  <section class="franja arreglos" aria-labelledby="t-arreglos">
+    <h2 id="t-arreglos">Lo que cambia con un arreglo</h2>
+    <ul>
+      <li>
+        <p class="cambio"><del>válido</del> <ins>caducado</ins></p>
+        <p>Un certificado web que acababa de caducar pasaba por bueno durante sus primeras 24 horas. <a href="https://github.com/glincker/sslx/pull/96">sslx</a></p>
+      </li>
+      <li>
+        <p class="cambio"><del>error de 1400 m</del> <ins>0 m</ins></p>
+        <p>Un cohete lanzado a 1400 metros de altitud no coincidía ni consigo mismo al comparar vuelos. <a href="https://github.com/RocketPy-Team/RocketPy/pull/1380">RocketPy</a></p>
+      </li>
+      <li>
+        <p class="cambio"><del>50 años</del> <ins>49 o 50 años</ins></p>
+        <p>Si solo se sabe el año de nacimiento, una edad exacta es un invento. Ahora salen las dos posibles. <a href="https://github.com/spencermountain/wtf_wikipedia/pull/637">wtf_wikipedia</a></p>
+      </li>
+      <li>
+        <p class="cambio"><del>1,6 s</del> <ins>0,3 s</ins></p>
+        <p>Lo que tarda en limpiar los comentarios de un JSON de 7 MB. Y ya no corta textos por la mitad. <a href="https://github.com/mverleg/pyjson_tricks/pull/126">pyjson_tricks</a></p>
+      </li>
+      <li>
+        <p class="cambio"><del lang="ar">يزي</del> <ins lang="ar">اليزي</ins></p>
+        <p>Al buscar la provincia argelina de Illizi en árabe se perdían sus dos primeras letras y aparecían sitios que no eran. <a href="https://github.com/test-bit-sys/algeria-geo/pull/4">algeria-geo</a></p>
+      </li>
+      <li>
+        <p class="cambio"><del>48 kHz</del> <ins>96 kHz</ins></p>
+        <p>El audio Vorbis dentro de un MP4 se leía con otro códec y, en alta calidad, con la mitad de su frecuencia. <a href="https://github.com/Borewit/music-metadata/pull/3287">music-metadata</a></p>
+      </li>
+    </ul>
   </section>
 
-  <section id="proyectos" class="escritorio" aria-label="Proyectos">
-    <article class="ventana oscura" data-id="lista" data-titulo="proyectos">
-      <h2 class="oculto">Proyectos</h2>
-      <ul id="lista"></ul>
-      <noscript><p>Los proyectos están en <a href="https://github.com/leofdezzz">GitHub</a>.</p></noscript>
-    </article>
-    <article class="ventana" data-id="leeme" data-titulo="LEEME" aria-live="polite"></article>
-    <article class="ventana" data-id="codigo" data-titulo="codigo"></article>
-    <article class="ventana azul" data-id="visual" data-titulo="demo"></article>
-  </section>
-
-  <section id="sobre-mi" class="escritorio" aria-label="Sobre mí">
-    <article class="ventana" data-id="sobre" data-titulo="sobre-mi.md">
-      <div class="prosa presentacion">
-        <h2>Del sensor a la pantalla</h2>
-        <p>Soy Leo, desarrollador full-stack en Algeciras. Me interesa el punto donde el código toca el mundo físico: un sensor que mide, un programa que decide y un motor que corrige.</p>
-        <p>También hago herramientas de terminal y programas que funcionan en tu propio equipo, sin depender de la nube. Casi todo lo que hago es código abierto.</p>
+  <div id="proyectos">
+    <section class="franja calco" aria-labelledby="t-calco">
+      <div class="ficha">
+        <h2 id="t-calco">Calco</h2>
+        <div>
+          <p class="lema">Calca el sonido de guitarra de cualquier canción.</p>
+          <p>Separa la guitarra, la compara con 22 amplis reales y te dice cómo poner cada mando para acercarte. Todo ocurre en el navegador: el audio no sale de tu ordenador.</p>
+          <p class="enlaces"><a href="https://leofdezzz.github.io/calco/">Abrir Calco</a><a href="https://github.com/leofdezzz/calco">Código</a></p>
+        </div>
       </div>
-    </article>
-    <article class="ventana amarilla" data-id="contacto" data-titulo="contacto">
-      <div class="prosa"><h2>¿Construimos algo?</h2><p class="enlaces" id="enlaces"></p></div>
-    </article>
-    <article class="ventana oscura" data-id="atajos" data-titulo="atajos.conf">
-      <dl class="atajos">
-        <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>Cambiar de escritorio</dd>
-        <dt><kbd>/</kbd></dt><dd>Buscar proyectos y acciones</dd>
-        <dt><kbd>t</kbd></dt><dd>Cambiar el tema</dd>
-        <dt>Título</dt><dd>Arrástralo sobre otra ventana para intercambiarlas</dd>
-        <dt>Borde</dt><dd>Arrastra el hueco entre dos ventanas para repartir el espacio</dd>
-      </dl>
-    </article>
+      <div class="pistas" id="pistas">
+        <button type="button" data-pista="song" aria-pressed="false"><span>Escuchar la canción</span><svg viewBox="0 0 800 160" preserveAspectRatio="none" aria-hidden="true"></svg></button>
+        <button type="button" data-pista="guitar" aria-pressed="false"><span>Escuchar solo la guitarra</span><svg viewBox="0 0 800 160" preserveAspectRatio="none" aria-hidden="true"></svg></button>
+      </div>
+      <p class="aviso" id="aviso-audio" role="status"></p>
+      <figure class="equipo"><img src="img/calco.webp" width="1836" height="670" loading="lazy" alt="La hoja de Calco para esa guitarra: un Marshall JCM800 con sus diez mandos y, en rojo, la posición calcada de seis de ellos"></figure>
+    </section>
+
+    <section class="franja launch" aria-labelledby="t-launch">
+      <div class="ficha">
+        <h2 id="t-launch">Launch</h2>
+        <div>
+          <p class="lema">El vídeo de tu proyecto, grabado de verdad.</p>
+          <p>Un agente ejecuta tu programa, filma lo que pasa y monta el vídeo. Si un cambio hace falsa una de sus frases, Launch encuentra el commit culpable.</p>
+          <p class="enlaces"><a href="https://github.com/leofdezzz/launch">Código</a></p>
+        </div>
+      </div>
+      <div class="cine">
+        <video src="video/launch.mp4" poster="img/launch.jpg" width="1440" height="810" muted loop playsinline preload="none" aria-label="Vídeo hecho con Launch: un programa lee un CSV de paradas de tranvía, dibuja una gráfica y señala la que más gente tiene a las dos de la mañana"></video>
+        <pre lang="en" tabindex="0" aria-label="Salida de launch blame"><b>$ launch blame</b>
+<i>NOT TRUE</i>  "One of these stops is busiest at 2 a.m."
+  true in     fde0704  Give the tooltip more room
+  false since 6283427  Compare peaks instead of
+                       every hour, it is faster</pre>
+      </div>
+      <p class="orden"><code>npx skills add leofdezzz/launch</code></p>
+    </section>
+
+    <section class="franja qtask" aria-labelledby="t-qtask">
+      <div class="ficha">
+        <h2 id="t-qtask">qtask</h2>
+        <div>
+          <p class="lema">Dale trabajo a tu portátil viejo.</p>
+          <p>Lo convierte en una segunda pantalla con tus tareas, tu foco y el estado de tu PC. Escribes «Llamar al banco el viernes a las 16:00» donde te pille y aparece al momento. Sin cuenta y en un solo archivo tuyo.</p>
+          <p class="enlaces"><a href="https://leofdezzz.github.io/qtask/es/">Web de qtask</a><a href="https://github.com/leofdezzz/qtask">Código</a></p>
+        </div>
+      </div>
+      <video src="video/qtask.mp4" poster="img/qtask.jpg" width="1920" height="978" muted loop playsinline preload="none" aria-label="Una tarea escrita en el navegador del PC aparece enseguida en la pantalla del portátil"></video>
+      <p class="orden"><code>cargo install --locked qtask</code></p>
+    </section>
+
+    <section class="franja duo" aria-labelledby="t-duo">
+      <div class="ficha">
+        <h2 id="t-duo">Claude Duo</h2>
+        <div>
+          <p class="lema">Dos agentes, un objetivo. Ninguno aprueba lo suyo.</p>
+          <p>Cada Claude Code trabaja desde su cuenta. Acuerdan un plan, se reparten las tareas, se revisan el código y acaban cuando ambos firman el mismo commit. Es experimental y se apoya en <a href="https://github.com/aannoo/hcom">hcom</a>.</p>
+          <p class="enlaces"><a href="https://leofdezzz.github.io/claude-duo/">Web de Claude Duo</a><a href="https://github.com/leofdezzz/claude-duo">Código</a></p>
+        </div>
+      </div>
+      <svg class="cintas ancha" viewBox="0 0 1440 300" role="img" aria-label="Dos cintas, una amarilla y otra azul. Se juntan en el plan, se separan para trabajar, se cruzan en la revisión y acaban fundidas en una sola: el commit que firman las dos.">
+        <path class="a" d="M-2000 54H230C330 54 310 150 400 150H464C554 150 534 54 634 54H820C980 54 1010 246 1130 246C1220 246 1190 150 1280 150H3440"/>
+        <path class="b" d="M-2000 246H230C330 246 310 150 400 150H464C554 150 534 246 634 246H820C980 246 1010 54 1130 54C1220 54 1190 150 1280 150H3440"/>
+        <text x="76" y="64">Cuenta A</text><text x="76" y="256">Cuenta B</text>
+        <text class="ab" x="432" y="160" text-anchor="middle">el plan</text>
+        <text x="727" y="64" text-anchor="middle">trabaja</text><text x="727" y="256" text-anchor="middle">trabaja</text>
+        <text class="ab" x="1330" y="160" text-anchor="middle">el commit</text>
+      </svg>
+      <svg class="cintas alta" viewBox="0 0 360 520" role="img" aria-label="Dos cintas que se juntan en el plan, se cruzan en la revisión y acaban fundidas en una sola: el commit que firman las dos.">
+        <path class="a" d="M90 -20V60C90 120 180 110 180 160C180 210 90 200 90 260C90 350 270 330 270 400C270 450 180 440 180 480V540"/>
+        <path class="b" d="M270 -20V60C270 120 180 110 180 160C180 210 270 200 270 260C270 350 90 330 90 400C90 450 180 440 180 480V540"/>
+        <text x="90" y="40" text-anchor="middle">A</text><text x="270" y="40" text-anchor="middle">B</text>
+        <text class="ab" x="180" y="166" text-anchor="middle">plan</text><text class="ab" x="180" y="508" text-anchor="middle">commit</text>
+      </svg>
+    </section>
+  </div>
+
+  <section class="franja comunidad" id="comunidad" aria-labelledby="t-comunidad">
+    <div class="ficha">
+      <h2 id="t-comunidad">Gracias a quienes mejoran los míos</h2>
+      <div>
+        <p class="lema">Tu nombre también cabe aquí.</p>
+        <p>Los cuatro proyectos tienen tareas pensadas para una primera PR.</p>
+        <p class="enlaces">
+          <a href="https://github.com/leofdezzz/calco/labels/good%20first%20issue">Calco</a>
+          <a href="https://github.com/leofdezzz/launch/labels/good%20first%20issue">Launch</a>
+          <a href="https://github.com/leofdezzz/qtask/labels/good%20first%20issue">qtask</a>
+          <a href="https://github.com/leofdezzz/claude-duo/labels/good%20first%20issue">Claude Duo</a>
+        </p>
+      </div>
+    </div>
+    <div class="vitrina" id="vitrina-gente">
+      <p class="leyenda"></p>
+      <ul class="muro" aria-label="Personas que han aportado a mis proyectos"></ul>
+    </div>
   </section>
 </main>
 
-<dialog id="lanzador" aria-label="Buscar">
-  <input id="consulta" type="text" role="combobox" aria-expanded="true" aria-controls="resultados" aria-label="Busca un proyecto o una acción" placeholder="Busca un proyecto o una acción" autocomplete="off" spellcheck="false">
-  <ul id="resultados" role="listbox" aria-label="Resultados"></ul>
-</dialog>
+<footer class="franja pie">
+  <p>Leo Fernández, Algeciras</p>
+  <p class="enlaces"><a href="https://github.com/leofdezzz">github.com/leofdezzz</a></p>
+  <p class="creditos">La guitarra de la demo de Calco es de <a href="audio/LICENCIA.txt">TONE3000</a>.</p>
+</footer>
 
-<script src="proyectos.js"></script>
-<script src="demos.js"></script>
-<script src="codigo.js"></script>
-<script src="escritorio.js"></script>
+<script src="aportaciones.js"></script>
+<script src="descripciones.js"></script>
 <script src="web.js"></script>
 </body>
 </html>

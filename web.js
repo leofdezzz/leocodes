@@ -1,149 +1,203 @@
-(() => {
-  const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], raiz = document.documentElement;
+{
+  const $ = (s, en = document) => en.querySelector(s), $$ = (s, en = document) => [...en.querySelectorAll(s)];
   const nodo = (tag, props = {}, ...hijos) => { const n = Object.assign(document.createElement(tag), props); n.append(...hijos); return n; };
-  const quieto = matchMedia("(prefers-reduced-motion:reduce)");
-  const viento = { v: 12 };
+  const quieto = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  const { APORTACIONES: datos, DESCRIPCIONES: que } = window;
+  const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+  const agrupar = (lista, clave) => lista.reduce((m, x) => m.set(x[clave], [...(m.get(x[clave]) || []), x]), new Map());
 
-  // ── Fondo: mar tramado con una matriz de Bayer ──
-  const fondo = (() => {
-    const c = $("#fondo"), gl = c.getContext("webgl"); if (!gl) return { color() {} };
-    const p = gl.createProgram();
-    const F = `precision highp float;uniform vec2 r;uniform float t;uniform vec3 a,b;
-      float bay(vec2 q){float v=0.;float k=16.;for(int i=0;i<3;i++){vec2 m=mod(q,2.);k*=.25;v+=(m.x==m.y?(m.x>.5?1.:0.):(m.x>.5?2.:3.))*k;q=floor(q*.5);}return(v+.5)/21.;}
-      void main(){vec2 q=gl_FragCoord.xy;vec2 u=q/r;float h=.62;float l;
-      if(u.y>h){float s=length((u-vec2(.76,h+.13))*vec2(r.x/r.y,1.));l=.38+.42*(1.-(u.y-h)/(1.-h));if(s<.15)l=1.1;}
-      else{float z=.1/(h-u.y+.035);float x=(u.x-.5)*r.x/r.y*z*9.;float y=z*16.;
-      float w=sin(x*.8+y*1.9+t)+.6*sin(x*2.1-y*1.2+t*1.4)+.4*sin(x*-1.3+y*3.7+t*.8);
-      l=.3+.17*w+.25*exp(-pow((u.x-.76)*5.,2.))*smoothstep(-.3,1.4,w);}
-      gl_FragColor=vec4(mix(a,b,step(bay(q),l)),1.);}`;
-    [[gl.VERTEX_SHADER, "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}"], [gl.FRAGMENT_SHADER, F]].forEach(([k, s]) => { const h = gl.createShader(k); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(h)); gl.attachShader(p, h); });
-    gl.linkProgram(p); gl.useProgram(p); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, "p"); gl.vertexAttribPointer(gl.getAttribLocation(p, "p"), 2, gl.FLOAT, false, 0, 0);
-    const u = n => gl.getUniformLocation(p, n), R = u("r"), T = u("t"), A = u("a"), B = u("b"); let t = 3, antes = 0;
-    const pinta = () => { gl.uniform1f(T, t); gl.drawArrays(gl.TRIANGLES, 0, 3); };
-    const mide = () => { c.width = Math.ceil(innerWidth / 3); c.height = Math.ceil(innerHeight / 3); gl.viewport(0, 0, c.width, c.height); gl.uniform2f(R, c.width, c.height); pinta(); };
-    const rgb = v => { const h = getComputedStyle(raiz).getPropertyValue(v).trim(); return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255); };
-    const color = () => { gl.uniform3f(A, ...rgb("--fondo-a")); gl.uniform3f(B, ...rgb("--fondo-b")); pinta(); };
-    addEventListener("resize", mide); mide(); color();
-    // A 15 imágenes por segundo: el tramado queda mejor y casi no gasta batería.
-    const ciclo = a => { if (a - antes > 64) { t += Math.min(.1, (a - antes) / 1000) * (.35 + viento.v / 28); antes = a; pinta(); } requestAnimationFrame(ciclo); };
-    if (!quieto.matches) requestAnimationFrame(ciclo);
-    return { color };
-  })();
-
-  // ── Temas ──
-  const TEMAS = { estrecho: "Estrecho", noche: "Noche", levante: "Levante" };
-  const ponerTema = t => { raiz.dataset.tema = t; try { localStorage.tema = t; } catch { } fondo.color(); };
-  const rotarTema = () => { const k = Object.keys(TEMAS); ponerTema(k[(Math.max(0, k.indexOf(raiz.dataset.tema)) + 1) % k.length]); };
-  $("#b-tema").addEventListener("click", rotarTema);
-
-  // ── Inicio ──
-  $$("[data-demo]").forEach(f => window.montarDemo(f.dataset.demo, f));
-  const PID = window.PID, num = (k, nombre, max) => window.ajuste({ nombre, valor: PID[k], min: 0, max, alCambiar: v => { PID[k] = v; } });
-  const R = window.resaltar;
-  $("#pid").append(
-    R("// Este código mantiene recto el cohete.\n// Arrastra los números y mira qué pasa.\n\nconst kp   = "), num("kp", "kp, fuerza de la corrección", 2),
-    R(";  // corrige la inclinación\nconst kd   = "), num("kd", "kd, freno del giro", 1),
-    R(";  // frena el giro\nconst tope = "), num("tope", "Giro máximo de la tobera", 1),
-    R(";  // giro máximo de la tobera\n\nfunction corregir(angulo, giro) {\n  const orden = kp * angulo + kd * giro;\n  return limitar(orden, -tope, tope);\n}"));
-
-  const inicio = new Escritorio($("#inicio"), { d: "h", r: .57, a: { d: "v", r: .66, a: "nombre", b: "sistema" }, b: { d: "v", r: .54, a: "cohete", b: "pid" } });
-  inicio.todas = ["nombre", "cohete", "pid", "sistema"];
-  const proyectos = new Escritorio($("#proyectos"), {});
-  // Las capturas son apaisadas y van arriba; las simulaciones ocupan una columna.
-  const REPARTO = {
-    captura: () => ({ d: "h", r: .2, a: "lista", b: { d: "v", r: .54, a: "visual", b: { d: "h", r: .5, a: "leeme", b: "codigo" } } }),
-    demo: () => ({ d: "h", r: .2, a: "lista", b: { d: "h", r: .52, a: { d: "v", r: .46, a: "leeme", b: "codigo" }, b: "visual" } }),
-  };
-  let reparto = "";
-  const sobre = new Escritorio($("#sobre-mi"), { d: "h", r: .56, a: "sobre", b: { d: "v", r: .5, a: "contacto", b: "atajos" } });
-
-  // ── Proyectos ──
-  const P = window.PROYECTOS, botones = [], hechos = new Map(); let actual = -1, turno = 0;
-  const contenido = p => {
-    if (hechos.has(p)) return hechos.get(p);
-    const l = nodo("div", { className: "prosa" }, nodo("h3", { textContent: p.nombre }), nodo("p", { textContent: p.texto })), r = { leeme: l };
-    if (p.hecho) l.append(nodo("p", { className: "hecho", textContent: "Hecho con " + p.hecho }));
-    if (p.enlaces) l.append(nodo("p", { className: "enlaces" }, ...Object.entries(p.enlaces).map(([textContent, href]) => nodo("a", { href, textContent }))));
-    if (p.codigo) { r.codigo = nodo("pre", { className: "codigo", tabIndex: 0 }, R(p.codigo)); r.codigo.setAttribute("aria-label", "Fragmento de " + (p.archivo || p.nombre)); }
-    if (p.demo) { r.visual = nodo("figure", { className: "demo" }); window.montarDemo(p.demo, r.visual); }
-    else if (p.imagen) r.visual = nodo("img", { className: "captura", src: p.imagen, alt: p.alt || "" });
-    hechos.set(p, r); return r;
-  };
-  async function elegir(i, animar = true) {
-    if (i === actual) { if (animar) proyectos.abrirTodas(proyectos.todas); return; }
-    actual = i; proyectos.turno = (proyectos.turno || 0) + 1; const mio = ++turno, p = P[i], c = contenido(p);
-    botones.forEach((b, k) => k === i ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"));
-    proyectos.todas = ["lista", "leeme", ...["visual", "codigo"].filter(k => c[k])];
-    if (animar) await Promise.all(["codigo", "visual", "leeme"].map(id => proyectos.cerrar(id, false)));
-    if (mio !== turno) return;
-    const tipo = p.imagen && !p.demo ? "captura" : "demo"; if (tipo !== reparto) { reparto = tipo; proyectos.arbol = REPARTO[tipo](); }
-    proyectos.llenar("leeme", c.leeme); proyectos.titular("leeme", p.nombre + "/LEEME");
-    if (c.codigo) { proyectos.llenar("codigo", c.codigo); proyectos.titular("codigo", p.archivo || p.nombre); }
-    if (c.visual) { proyectos.llenar("visual", c.visual); proyectos.titular("visual", p.demo ? "simulación" : "captura"); }
-    if (animar) await proyectos.abrirTodas(proyectos.todas, 110);
+  // ── Cuentakilómetros ──
+  function contar(el, n) {
+    const cifras = String(n), antes = $$(".rueda", el);
+    if (el.dataset.n === cifras) return;
+    el.dataset.n = cifras;
+    if (antes.length !== cifras.length) {
+      el.setAttribute("role", "img");
+      el.replaceChildren(...[...cifras].map((_, i) => {
+        const cinta = nodo("span", {}, ...Array.from({ length: 10 }, (_, d) => nodo("b", { textContent: d })));
+        cinta.style.cssText = `--d:0;--t:${1.3 + i * .35}s`;
+        return nodo("span", { className: "rueda" }, cinta);
+      }));
+      el.classList.add("viva");
+      el.offsetWidth; // sin esto el navegador se salta el giro desde cero
+    }
+    el.setAttribute("aria-label", cifras);
+    $$(".rueda>span", el).forEach((c, i) => c.style.setProperty("--d", cifras[i]));
   }
-  P.forEach((p, i) => {
-    const b = nodo("button", { type: "button", textContent: p.nombre }); botones.push(b);
-    b.addEventListener("click", () => elegir(i).then(() => { if (innerWidth < 900) proyectos.v.leeme.scrollIntoView(); }));
-    b.addEventListener("keydown", e => { const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d) { e.preventDefault(); const k = (i + d + P.length) % P.length; botones[k].focus(); elegir(k); } });
-    $("#lista").append(nodo("li", {}, b));
+
+  // ── Muro ──
+  // La anchura de Archivo va de 62 a 125. Se mide cada nombre en tres puntos y se busca
+  // la anchura con la que cada línea llena la página exactamente.
+  const MIN = 62, MAX = 125, PUNTOS = [MIN, 100, MAX];
+  const ancho = (m, s) => s <= 100 ? m[0] + (m[1] - m[0]) * (s - MIN) / (100 - MIN) : m[1] + (m[2] - m[1]) * (s - 100) / (MAX - 100);
+  const suma = (ms, s) => ms.reduce((t, m) => t + ancho(m, s), 0);
+  function ajustar(ms, hueco) {
+    if (suma(ms, MIN) >= hueco) return MIN;
+    if (suma(ms, MAX) <= hueco) return MAX;
+    let a = MIN, b = MAX;
+    for (let i = 0; i < 14; i++) { const s = (a + b) / 2; suma(ms, s) > hueco ? b = s : a = s; }
+    return a;
+  }
+
+  class Muro {
+    constructor(caja) {
+      this.leyenda = $(".leyenda", caja); this.lista = $(".muro", caja);
+      this.items = []; this.lineas = []; this.actual = -1; this.dentro = false; this.visible = false; this.parado = quieto;
+      if (!quieto) {
+        const b = nodo("button", { type: "button", className: "pausa", textContent: "Pausar el recorrido" });
+        b.addEventListener("click", () => { this.parado = !this.parado; b.textContent = this.parado ? "Seguir el recorrido" : "Pausar el recorrido"; });
+        caja.append(b);
+      }
+      this.lista.addEventListener("pointerover", e => { const a = e.target.closest("a"); if (a && e.pointerType === "mouse") { this.dentro = true; this.mirar(+a.dataset.i); } });
+      this.lista.addEventListener("pointerleave", () => { this.dentro = false; });
+      this.lista.addEventListener("focusin", e => { this.dentro = true; this.mirar(+e.target.dataset.i); });
+      this.lista.addEventListener("focusout", () => { this.dentro = false; });
+      this.ojo = new IntersectionObserver(es => { this.visible = es[0].isIntersecting; }); this.ojo.observe(this.lista);
+      let w = 0; this.talla = new ResizeObserver(() => { const n = this.lista.clientWidth; if (n !== w) { w = n; this.componer(); } }); this.talla.observe(this.lista);
+      setInterval(() => { if (this.visible && !this.dentro && !this.parado && !document.hidden) this.mirar((this.actual + 1) % this.items.length); }, 3200);
+    }
+    poner(items) {
+      const seguia = this.items[this.actual]?.clave;
+      this.items = items.map((it, i) => ({ ...it, a: Object.assign(nodo("a", { href: it.href, textContent: it.nombre })) }));
+      this.items.forEach((it, i) => { it.a.dataset.i = i; it.a.title = ""; it.a.setAttribute("aria-label", it.etiqueta); });
+      this.actual = -1; this.componer();
+      this.mirar(Math.max(0, this.items.findIndex(it => it.clave === seguia)));
+    }
+    componer() {
+      const W = this.lista.clientWidth; if (!W || !this.items.length) return;
+      const cuerpo = parseFloat(getComputedStyle(this.lista).fontSize), aire = cuerpo * .42;
+      const med = nodo("div", { className: "medidor" }); this.lista.append(med);
+      const tiras = this.items.map(it => PUNTOS.map(p => { const s = nodo("span", { textContent: it.nombre }); s.style.fontStretch = p + "%"; med.append(s, " "); return s; }));
+      this.items.forEach((it, i) => { it.m = tiras[i].map(s => s.getBoundingClientRect().width); });
+      med.remove();
+      // Reparto en líneas: de todas las particiones, la que menos fuerza la anchura de la letra.
+      const its = this.items, N = its.length, coste = Array(N + 1).fill(Infinity), corte = Array(N + 1).fill(0); coste[0] = 0;
+      for (let j = 1; j <= N; j++) for (let i = j - 1; i >= 0; i--) {
+        const l = its.slice(i, j).map(it => it.m), hueco = W - aire * (l.length - 1);
+        if (suma(l, MIN) > hueco && l.length > 1) break;
+        const s = ajustar(l, hueco), vacio = Math.max(0, hueco - suma(l, MAX)) / W;
+        const c = coste[i] + ((s - 88) / 30) ** 2 + vacio * 40; if (c < coste[j]) { coste[j] = c; corte[j] = i; }
+      }
+      const lineas = []; for (let j = N; j > 0; j = corte[j]) lineas.unshift(its.slice(corte[j], j));
+      this.aire = aire; this.W = W; this.lineas = lineas;
+      this.lista.replaceChildren(...this.lineas.map(l => { const li = nodo("li", {}, nodo("ul", {}, ...l.map(it => nodo("li", {}, it.a)))); return li; }));
+      this.lineas.forEach(l => this.repartir(l));
+      if (this.actual >= 0) this.repartir(this.lineaDe(this.actual), this.items[this.actual]);
+    }
+    lineaDe(i) { return this.lineas.find(l => l.includes(this.items[i])); }
+    repartir(linea, protagonista) {
+      if (!linea) return;
+      const hueco = this.W - this.aire * (linea.length - 1) - 1;
+      const otros = linea.filter(it => it !== protagonista), ms = otros.map(it => it.m);
+      if (!protagonista) { const s = ajustar(ms, hueco); otros.forEach(it => it.a.style.setProperty("--s", s + "%")); return; }
+      const suyo = ajustar([protagonista.m], hueco - suma(ms, MIN)), s = ajustar(ms, hueco - ancho(protagonista.m, suyo));
+      protagonista.a.style.setProperty("--s", suyo + "%"); otros.forEach(it => it.a.style.setProperty("--s", s + "%"));
+    }
+    mirar(i) {
+      if (i === this.actual || !this.items[i]) return;
+      const it = this.items[i];
+      if (this.actual >= 0) { this.items[this.actual].a.classList.remove("vista"); this.repartir(this.lineaDe(this.actual)); }
+      this.actual = i; it.a.classList.add("vista"); this.repartir(this.lineaDe(i), it);
+      this.leyenda.replaceChildren(nodo("strong", { textContent: it.nombre }), ...it.cuenta());
+    }
+  }
+
+  const ajenos = new Muro($("#vitrina-ajenos")), gente = new Muro($("#vitrina-gente"));
+  const PROYECTO = { calco: "Calco", launch: "Launch", qtask: "qtask", "claude-duo": "Claude Duo" };
+  function pintar() {
+    const repos = agrupar(datos.prs, 0), personas = agrupar(datos.gente, 2), orden = Object.keys(que);
+    const puesto = r => { const i = orden.indexOf(r); return i < 0 ? orden.length : i; };
+    ajenos.poner([...repos].sort((a, b) => puesto(a[0]) - puesto(b[0])).map(([repo, prs]) => {
+      const nombre = repo.split("/")[1], n = plural(prs.length, "PR", "PR");
+      let turno = 0;
+      return {
+        clave: repo, nombre, etiqueta: `${nombre}${que[repo] ? ", " + que[repo] : ""}: ${n}`,
+        href: `https://github.com/${repo}/pulls?q=is%3Apr+is%3Amerged+author%3Aleofdezzz`,
+        cuenta: () => [`${que[repo] ? ": " + que[repo] : ""}. ${n}${prs.length > 1 ? ", entre ellas " : ": "}`, nodo("q", { lang: "en", textContent: prs[turno++ % prs.length][2] })],
+      };
+    }));
+    gente.poner([...personas].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).map(([login, prs]) => {
+      const donde = new Intl.ListFormat("es").format([...agrupar(prs, 0)].map(([p, l]) => `${l.length} en ${PROYECTO[p] || p}`));
+      return { clave: login, nombre: login, etiqueta: `${login}, PR fusionadas: ${donde}`, href: `https://github.com/${login}`, cuenta: () => [`. PR fusionadas: ${donde}.`] };
+    }));
+    contar($("#n-prs"), datos.prs.length); contar($("#n-gente"), personas.size); $("#n-repos").textContent = repos.size;
+  }
+
+  // Lo fusionado después de generar aportaciones.js se pide a GitHub. Si falla, valen los datos guardados.
+  async function ponerseAlDia() {
+    const desde = new Date(Date.parse(datos.hasta) - 36e5).toISOString().slice(0, 19) + "Z";
+    const pedir = async q => {
+      const r = await fetch(`https://api.github.com/search/issues?per_page=100&q=${encodeURIComponent(`is:pr is:merged merged:>=${desde} ${q}`)}`);
+      if (!r.ok) throw new Error(r.status);
+      return (await r.json()).items;
+    };
+    const repo = it => it.repository_url.split("/repos/")[1];
+    const [mias, suyas] = await Promise.all([
+      pedir("author:leofdezzz -user:leofdezzz"),
+      pedir("-author:leofdezzz " + Object.keys(PROYECTO).map(p => "repo:leofdezzz/" + p).join(" ")),
+    ]);
+    const sumar = (lista, nuevas) => { const ya = new Set(lista.map(x => x[0] + x[1])); const f = nuevas.filter(x => !ya.has(x[0] + x[1])); lista.push(...f); return f.length; };
+    const n = sumar(datos.prs, mias.map(it => [repo(it), it.number, it.title]))
+      + sumar(datos.gente, suyas.filter(it => it.user.type === "User").map(it => [repo(it).split("/")[1], it.number, it.user.login]));
+    if (n) pintar();
+  }
+  document.fonts.load("500 40px Archivo").catch(() => {}).then(() => { pintar(); ponerseAlDia().catch(() => {}); });
+
+  // ── Vídeos: solo se reproducen a la vista ──
+  $$("video").forEach(v => {
+    const caja = nodo("div", { className: "toma" }); v.replaceWith(caja);
+    const b = nodo("button", { type: "button", className: "pausa" }); let querer = !quieto;
+    const rotular = () => { b.textContent = querer ? "Pausar el vídeo" : "Reproducir el vídeo"; };
+    const mover = si => { si ? v.play().catch(() => { querer = false; rotular(); }) : v.pause(); };
+    b.addEventListener("click", () => { querer = !querer; rotular(); mover(querer); });
+    caja.append(v, b); rotular();
+    v.ojo = new IntersectionObserver(es => mover(es[0].isIntersecting && querer), { threshold: .2 }); v.ojo.observe(v);
   });
-  if (P.length) elegir(0, false);
 
-  // Cada escritorio abre sus ventanas la primera vez que se ve.
-  const mesas = new Map([inicio, proyectos, sobre].map(m => [m.el, m]));
-  if (innerWidth < 900) mesas.forEach(m => m.reabrir());
-  else { const ver = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { ver.unobserve(e.target); mesas.get(e.target).reabrir(); } }), { threshold: .3 }); mesas.forEach((m, el) => ver.observe(el)); }
-
-  const enlaces = $$(".barra nav a"), donde = () => {
-    let k = 0; [...mesas.keys()].forEach((el, i) => { if (el.getBoundingClientRect().top < innerHeight * .5) k = i; });
-    enlaces.forEach((a, i) => i === k ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
+  // ── Calco: la canción y la guitarra suenan a la vez y se cruzan sus volúmenes ──
+  const ONDAS = {
+    song: "1QHCICASRGNJRQHKEKSLRKGGRECPCESPIOHQRFMJBSNPNHBUHDNDCSQIPGPSGKHFRPNMGJTIEKCEQQJJFBREIIGTOOIDDSDBODCXPMMCCSFHLFWPRMJIQKDOEEVPKJHDTDKKFTQRHEDSIENCDUPMMFBUEGKEWQTMJJWKGLFISPMMGFUEGMBTQPLHDSKDJABRPHF40000",
+    guitar: "0AKLLKJJMJIKMFSXOQRJPNGIKKKHLEAIJ@HFHHHKRCHKIKKGJLHSMMLHNPMJMKLQUQKOJRUJOILMKEQJJOJJMIKQGFLJKMMKHHIKKKLIJFPWHFQJMGHONJQNFNCEKLTNIIHIJJJHKDCHJLJQHNPHIIHMOPELMUXOPOLQLKIMEALGHGEKOFKAIFHHJIKFDGFABC<10000",
   };
-  addEventListener("scroll", donde, { passive: true }); donde();
-
-  // ── Contacto, reloj y viento ──
-  const { correo, github } = window.PERFIL;
-  if (correo) $("#enlaces").append(nodo("a", { href: "mailto:" + correo, textContent: correo }));
-  if (github) $("#enlaces").append(nodo("a", { href: github, textContent: "Mi perfil de GitHub" }));
-  const hora = () => { $("#reloj").textContent = new Date().toLocaleTimeString("es", { timeZone: "Europe/Madrid", hour: "2-digit", minute: "2-digit" }); }; hora(); setInterval(hora, 5000);
-  fetch("https://api.open-meteo.com/v1/forecast?latitude=36.13&longitude=-5.45&current=wind_speed_10m,wind_direction_10m")
-    .then(r => r.ok ? r.json() : Promise.reject()).then(({ current: c }) => {
-      const v = c.wind_speed_10m, d = c.wind_direction_10m; if (!Number.isFinite(v)) return; viento.v = Math.min(60, v);
-      const de = d >= 45 && d < 135 ? "levante" : d >= 225 && d < 315 ? "poniente" : d >= 135 && d < 225 ? "sur" : "norte";
-      $("#viento").textContent = `, viento de ${de} a ${Math.round(v)} km/h`;
-    }).catch(() => { });
-
-  // ── Lanzador ──
-  const dlg = $("#lanzador"), q = $("#consulta"), lista = $("#resultados"); let vistos = [], sel = 0;
-  const ir = id => $(id).scrollIntoView();
-  const ACCIONES = [
-    ...P.map((p, i) => ({ t: p.nombre, d: "Proyecto", x: p.hecho || "", f() { ir("#proyectos"); elegir(i); } })),
-    { t: "Inicio", d: "Escritorio 1", f: () => ir("#inicio") }, { t: "Sobre mí", d: "Escritorio 3", x: "contacto", f: () => ir("#sobre-mi") },
-    ...Object.entries(TEMAS).map(([k, t]) => ({ t: "Tema " + t, d: "Aspecto", f: () => ponerTema(k) })),
-    { t: "Reabrir las ventanas", d: "Acción", f: () => mesas.forEach(m => { if (m.lista) m.reabrir(); }) },
-    { t: "GitHub", d: "Enlace", f: () => { location.href = github; } },
-  ];
-  const plano = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
-  const marcar = () => { [...lista.children].forEach((l, i) => l.setAttribute("aria-selected", i === sel)); lista.children[sel]?.scrollIntoView({ block: "nearest" }); vistos.length ? q.setAttribute("aria-activedescendant", "r" + sel) : q.removeAttribute("aria-activedescendant"); };
-  const buscar = () => {
-    const s = plano(q.value.trim()); vistos = ACCIONES.filter(a => plano(a.t + " " + (a.x || "")).includes(s)); sel = 0;
-    lista.replaceChildren(...vistos.map((a, i) => { const l = nodo("li", { id: "r" + i }, a.t, nodo("span", { textContent: a.d })); l.setAttribute("role", "option"); l.addEventListener("click", () => usar(i)); l.addEventListener("pointermove", () => { if (sel !== i) { sel = i; marcar(); } }); return l; }));
-    if (!vistos.length) lista.append(nodo("li", { textContent: "Nada con ese nombre. Prueba con Rust, Python o ESP32." })); marcar();
+  const pistas = $("#pistas"), botones = $$("button", pistas), aviso = $("#aviso-audio");
+  const trazo = (clase, d) => { const p = document.createElementNS("http://www.w3.org/2000/svg", "path"); p.setAttribute("class", clase); p.setAttribute("d", d); return p; };
+  botones.forEach(b => $("svg", b).append(
+    trazo("onda", [...ONDAS[b.dataset.pista]].map((c, i) => { const h = Math.max(1, (c.charCodeAt(0) - 48) * 2); return `M${i * 4 + 2} ${80 - h}V${80 + h}`; }).join("")),
+    trazo("cabezal", "M0 -6V166")));
+  let audio, sonando = "", empezo = 0, cargando;
+  const cargar = () => cargando ||= (async () => {
+    const ctx = new AudioContext(), pistasAudio = {};
+    await Promise.all(Object.keys(ONDAS).map(async k => {
+      const r = await fetch(`audio/${k}.mp3`); if (!r.ok) throw new Error(r.status);
+      const buffer = await ctx.decodeAudioData(await r.arrayBuffer()), volumen = ctx.createGain();
+      volumen.gain.value = 0; volumen.connect(ctx.destination); pistasAudio[k] = { buffer, volumen };
+    }));
+    return { ctx, pistas: pistasAudio };
+  })().catch(e => { cargando = null; throw e; });
+  const parar = () => { if (audio) Object.values(audio.pistas).forEach(p => { p.fuente?.stop(); p.fuente = null; }); sonando = ""; rotular(); };
+  const rotular = () => {
+    pistas.classList.toggle("sonando", !!sonando);
+    botones.forEach(b => { const si = b.dataset.pista === sonando, cosa = b.dataset.pista === "song" ? "la canción" : "solo la guitarra"; b.setAttribute("aria-pressed", si); $("span", b).textContent = si ? "Parar" : "Escuchar " + cosa; });
   };
-  const usar = i => { const a = vistos[i]; if (!a) return; dlg.close(); a.f(); };
-  const abrir = () => { if (dlg.open) return; q.value = ""; dlg.showModal(); buscar(); q.focus(); };
-  q.addEventListener("input", buscar);
-  q.addEventListener("keydown", e => {
-    if (e.key === "Enter") { e.preventDefault(); usar(sel); }
-    const d = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (d && vistos.length) { e.preventDefault(); sel = (sel + d + vistos.length) % vistos.length; marcar(); }
-  });
-  dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
-  $("#b-buscar").addEventListener("click", abrir);
-  addEventListener("keydown", e => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); return abrir(); }
-    if (dlg.open || e.ctrlKey || e.metaKey || e.altKey || e.target.closest("input,textarea")) return;
-    if (e.key === "/") { e.preventDefault(); abrir(); } else if (e.key === "t") rotarTema();
-    else if (["1", "2", "3"].includes(e.key)) [...mesas.keys()][e.key - 1].scrollIntoView();
-  });
-})();
+  const avanzar = () => {
+    if (!sonando) return;
+    const largo = audio.pistas.song.buffer.duration, x = Math.min(1, (audio.ctx.currentTime - empezo) / largo) * 800;
+    $$(".cabezal", pistas).forEach(c => c.setAttribute("transform", `translate(${x})`));
+    requestAnimationFrame(avanzar);
+  };
+  botones.forEach(b => b.addEventListener("click", async () => {
+    const k = b.dataset.pista; if (sonando === k) return parar();
+    try {
+      aviso.textContent = audio ? "" : "Cargando el audio"; audio = await cargar(); aviso.textContent = ""; await audio.ctx.resume();
+      const { ctx } = audio, nuevo = !sonando; sonando = k;
+      if (nuevo) {
+        empezo = ctx.currentTime + .05;
+        Object.values(audio.pistas).forEach(p => { p.fuente = ctx.createBufferSource(); p.fuente.buffer = p.buffer; p.fuente.connect(p.volumen); p.fuente.start(empezo); });
+        const f = audio.pistas.song.fuente; f.onended = () => { if (audio.pistas.song.fuente === f) parar(); };
+        requestAnimationFrame(avanzar);
+      }
+      Object.entries(audio.pistas).forEach(([q, p]) => p.volumen.gain.setTargetAtTime(q === k ? 1 : 0, ctx.currentTime, .04));
+      rotular();
+    } catch { aviso.textContent = "No se ha podido cargar el audio. Prueba otra vez."; }
+  }));
+}
